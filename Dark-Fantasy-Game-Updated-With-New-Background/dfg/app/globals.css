@@ -1,0 +1,318 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Pro:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ink: #08070d;
+  --block-surface: rgba(20, 17, 34, 0.88);
+  --block-border: #433769;
+  --block-highlight: rgba(167, 139, 250, 0.25);
+  --block-shadow: rgba(0, 0, 0, 0.85);
+  --accent-violet: #8b5cf6;
+  --accent-gold: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-ink);
+  color: #e4e6f0;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 18px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-pixel {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0.04em;
+}
+
+.font-voxel {
+  font-family: 'Silkscreen', monospace;
+}
+
+/* Minecraft-inspired Voxel Card with 3D block bevel & obsidian glow */
+.voxel-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(25, 21, 43, 0.92) 0%, rgba(14, 12, 24, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  border: 3px solid #3c315e;
+  box-shadow:
+    inset 3px 3px 0px rgba(196, 181, 253, 0.16),
+    inset -3px -3px 0px rgba(5, 4, 10, 0.85),
+    0 12px 0px #06050a,
+    0 20px 55px rgba(0, 0, 0, 0.85);
+  border-radius: 2px;
+  padding: 1.5rem;
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.voxel-card:hover {
+  border-color: #6d4cc2;
+}
+
+/* Voxel / Minecraft Block Button */
+.voxel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  font-family: 'Silkscreen', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.86rem;
+  color: #f8fafc;
+  background: linear-gradient(180deg, #5b2d91 0%, #3d1c66 100%);
+  border: 3px solid #8b5cf6;
+  box-shadow:
+    inset 3px 3px 0px rgba(221, 214, 254, 0.35),
+    inset -3px -3px 0px rgba(24, 10, 46, 0.9),
+    0 5px 0px #1e0d38,
+    0 10px 25px rgba(109, 40, 217, 0.35);
+  border-radius: 2px;
+  padding: 0.78rem 1.45rem;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voxel-btn:hover:not(:disabled),
+.voxel-btn:focus-visible:not(:disabled) {
+  filter: brightness(1.14);
+  box-shadow:
+    inset 3px 3px 0px rgba(237, 233, 254, 0.45),
+    inset -3px -3px 0px rgba(24, 10, 46, 0.9),
+    0 5px 0px #1e0d38,
+    0 0 26px rgba(139, 92, 246, 0.7);
+  outline: none;
+}
+
+.voxel-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 2px 2px 0px rgba(221, 214, 254, 0.25),
+    inset -2px -2px 0px rgba(24, 10, 46, 0.9),
+    0 1px 0px #1e0d38;
+}
+
+.voxel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.voxel-btn-gold {
+  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  border-color: #fbbf24;
+  box-shadow:
+    inset 3px 3px 0px rgba(254, 243, 199, 0.4),
+    inset -3px -3px 0px rgba(69, 26, 3, 0.9),
+    0 5px 0px #451a03,
+    0 10px 25px rgba(245, 158, 11, 0.3);
+}
+
+.voxel-btn-emerald {
+  background: linear-gradient(180deg, #059669 0%, #065f46 100%);
+  border-color: #34d399;
+  box-shadow:
+    inset 3px 3px 0px rgba(209, 250, 229, 0.35),
+    inset -3px -3px 0px rgba(2, 44, 34, 0.9),
+    0 5px 0px #022c22;
+}
+
+.voxel-btn-danger {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #f87171;
+  box-shadow:
+    inset 3px 3px 0px rgba(254, 202, 202, 0.35),
+    inset -3px -3px 0px rgba(69, 10, 10, 0.9),
+    0 5px 0px #451a03;
+}
+
+.voxel-btn-ghost {
+  background: rgba(24, 20, 41, 0.85);
+  border-color: #4c3f78;
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.12),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.85),
+    0 4px 0px #0d0b17;
+}
+
+.btn-big {
+  font-size: 1rem;
+  padding: 1.05rem 2.6rem;
+}
+
+/* Voxel Input Fields */
+.voxel-inp {
+  width: 100%;
+  background: #0b0914;
+  border: 3px solid #3b315c;
+  box-shadow:
+    inset 3px 3px 0px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 0px rgba(139, 92, 246, 0.14);
+  border-radius: 2px;
+  padding: 0.72rem 0.85rem;
+  color: #f1f5f9;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1.05rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voxel-inp:focus {
+  outline: none;
+  border-color: #9b5de5;
+  box-shadow:
+    inset 3px 3px 0px rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(155, 93, 229, 0.45);
+}
+
+/* Voxel Pixel Badge */
+.voxel-badge {
+  display: inline-block;
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.65rem;
+  border: 2px solid #5b4b8a;
+  background: rgba(28, 22, 50, 0.9);
+  box-shadow: inset 2px 2px 0px rgba(255,255,255,0.12), inset -2px -2px 0px rgba(0,0,0,0.7);
+}
+
+/* Background & Pixel Dark-Fantasy Atmosphere (yu.png) */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #090612;
+  background-image:
+    linear-gradient(180deg, rgba(9, 6, 18, 0.42) 0%, rgba(12, 7, 22, 0.52) 48%, rgba(8, 5, 16, 0.84) 100%),
+    url('/dark-fantasy-bg.png');
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 1024px) {
+  .scene {
+    background-image:
+      radial-gradient(ellipse at 50% 45%, rgba(9, 6, 18, 0.55) 0%, rgba(9, 6, 18, 0.22) 55%, rgba(6, 4, 12, 0.72) 100%),
+      url('/dark-fantasy-bg.png');
+    background-position: center 22%;
+    background-size: cover;
+  }
+}
+
+.scene-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 90%);
+}
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(3, 2, 8, 0.82) 100%);
+}
+
+/* Floating Voxel Ember Particles */
+.voxel-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #a855f7;
+  box-shadow: 0 0 12px #a855f7, inset 2px 2px 0 rgba(255, 255, 255, 0.45);
+  animation: floatVoxel 9s ease-in-out infinite;
+  opacity: 0.65;
+}
+
+.voxel-particle.gold {
+  background: #f59e0b;
+  box-shadow: 0 0 12px #f59e0b, inset 2px 2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.hero {
+  animation: rise 1s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.title-glow {
+  color: #f5f3ff;
+  text-shadow:
+    0 4px 0 #1e1035,
+    0 0 24px rgba(245, 158, 11, 0.65),
+    0 0 60px rgba(139, 92, 246, 0.8);
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(circle at 50% 55%, #3b1d72 0%, #090612 72%);
+  animation: gateOpen 0.75s ease-in forwards;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.55s ease both;
+}
+
+@keyframes floatVoxel {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-28px) rotate(90deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gateOpen {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
