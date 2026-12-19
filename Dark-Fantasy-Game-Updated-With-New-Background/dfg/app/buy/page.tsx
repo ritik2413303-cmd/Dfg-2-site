@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+const FALLBACK_UPI_ID = "8577989016@fam";
+
 function createSimplePdfBlob(lines: string[]): Blob {
   const esc = (s: string) =>
     s
@@ -43,12 +45,13 @@ function createSimplePdfBlob(lines: string[]): Blob {
   return new Blob([pdf], { type: "application/pdf" });
 }
 
-function downloadOrderPdf(data: { orderId: string; password: string; customer: string; price: number }) {
+function downloadOrderPdf(data: { orderId: string; password: string; customer: string; utr: string; price: number }) {
   const blob = createSimplePdfBlob([
     "--------------------------------------------------",
     `User ID / Username: ${data.orderId}`,
     `Order PIN: ${data.password}`,
     `Customer Name: ${data.customer}`,
+    `UTR: ${data.utr}`,
     `Amount Paid: Rs. ${data.price}`,
     `Status: PENDING VERIFICATION`,
     `Date: ${new Date().toLocaleString("en-IN")}`,
@@ -67,7 +70,7 @@ function downloadOrderPdf(data: { orderId: string; password: string; customer: s
 }
 
 export default function BuyPage() {
-  const [cfg, setCfg] = useState<any>({ price: 299, upi: "", payee: "Dark Fantasy Game" });
+  const [cfg, setCfg] = useState<any>({ price: 299, upi: FALLBACK_UPI_ID, payee: "Dark Fantasy Game" });
   const [upiOpened, setUpiOpened] = useState(false);
   const [err, setErr] = useState("");
   const [uploadNote, setUploadNote] = useState("");
@@ -78,25 +81,23 @@ export default function BuyPage() {
     fetch("/api/config")
       .then((r) => r.json())
       .then((data) => {
-        if (data && typeof data.price === "number") setCfg(data);
+        if (data && typeof data.price === "number") {
+          setCfg({
+            ...data,
+            upi: String(data.upi || "").trim() || FALLBACK_UPI_ID
+          });
+        }
       })
       .catch(() => {});
   }, []);
 
   const price = cfg?.price ?? 299;
-  const upiId = String(cfg?.upi || "").trim();
+  const upiId = String(cfg?.upi || "").trim() || FALLBACK_UPI_ID;
   const payee = encodeURIComponent(String(cfg?.payee || "Dark Fantasy Game"));
-  const upiIntentUrl = upiId
-    ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payee}&am=${price}&cu=INR`
-    : "";
+  const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payee}&am=${price}&cu=INR`;
 
   function openUpiApp() {
     setErr("");
-    if (!upiIntentUrl) {
-      setErr("UPI ID is not configured yet. Unlocking form so you can still submit proof.");
-      setUpiOpened(true);
-      return;
-    }
     setUpiOpened(true);
     window.location.href = upiIntentUrl;
   }
@@ -111,12 +112,19 @@ export default function BuyPage() {
     const f = new FormData(formEl);
     const username = String(f.get("username") || "").trim().toLowerCase();
     const customer = String(f.get("customer") || "").trim();
+    const utr = String(f.get("utr") || "").trim().toUpperCase();
     const pin = String(f.get("pin") || "").trim();
     const proof = f.get("proof") as File | null;
 
     if (!proof || proof.size === 0) {
       setBusy(false);
       setErr("Please attach your payment screenshot after completing the UPI payment.");
+      return;
+    }
+
+    if (!/^[A-Z0-9]{8,30}$/.test(utr)) {
+      setBusy(false);
+      setErr("Enter a valid 12-digit UTR / reference number from your UPI app.");
       return;
     }
 
@@ -128,7 +136,7 @@ export default function BuyPage() {
           username,
           customer,
           sender: customer,
-          utr: `UPI${Date.now()}`,
+          utr,
           pin,
           confirm: f.get("confirm") === "on"
         })
@@ -149,7 +157,7 @@ export default function BuyPage() {
         setUploadNote(upErr.error || "Order saved, but screenshot upload failed. Re-upload inside /portal.");
       }
 
-      const summary = { ...d, customer, price: d.price ?? price };
+      const summary = { ...d, customer, utr, price: d.price ?? price };
       setBusy(false);
       setDone(summary);
       try {
@@ -157,6 +165,7 @@ export default function BuyPage() {
           orderId: summary.orderId,
           password: summary.password,
           customer,
+          utr,
           price: summary.price
         });
       } catch {}
@@ -174,7 +183,8 @@ export default function BuyPage() {
           <h1 className="font-display font-bold text-2xl text-white">Keep This PDF Safe</h1>
           <p className="text-silver text-sm">
             Receipt downloaded. User ID: <b className="text-amber-300">{done.orderId}</b> · PIN:{" "}
-            <b className="text-violet-200">{done.password}</b>. Verification is currently pending.
+            <b className="text-violet-200">{done.password}</b> · UTR: <b className="font-mono text-white">{done.utr}</b>.
+            Verification is currently pending.
           </p>
           {uploadNote && <p className="text-amber-300 text-sm">{uploadNote}</p>}
           <Link className="voxel-btn voxel-btn-gold w-full text-center" href="/portal">
@@ -190,6 +200,7 @@ export default function BuyPage() {
       <section className="voxel-card space-y-4">
         <p className="font-voxel text-xs text-violet-300">STEP 1 · FIXED ₹{price} UPI APP</p>
         <h1 className="font-display font-bold text-2xl text-white">Buy Dark Fantasy Game</h1>
+        <p className="text-xs text-silver font-mono">UPI ID: {upiId}</p>
         <button type="button" className="voxel-btn voxel-btn-gold w-full" onClick={openUpiApp}>
           PAY ₹{price} VIA UPI APP
         </button>
@@ -206,7 +217,17 @@ export default function BuyPage() {
 
       {upiOpened && (
         <form onSubmit={submit} className="voxel-card space-y-4">
-          <p className="font-voxel text-xs text-emerald-300">STEP 2 · SCREENSHOT, USER ID &amp; PIN</p>
+          <p className="font-voxel text-xs text-emerald-300">STEP 2 · UTR, SCREENSHOT, USER ID &amp; PIN</p>
+          <label className="block space-y-1">
+            <span className="font-voxel text-xs text-silver">12-DIGIT UTR / REF NO. *</span>
+            <input
+              name="utr"
+              required
+              pattern="[A-Za-z0-9]{8,30}"
+              placeholder="e.g. 601234567890"
+              className="voxel-inp font-mono"
+            />
+          </label>
           <label className="block space-y-1">
             <span className="font-voxel text-xs text-silver">PAYMENT SCREENSHOT *</span>
             <input name="proof" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="voxel-inp text-sm" />
@@ -225,7 +246,7 @@ export default function BuyPage() {
           </label>
           <label className="flex items-start gap-2 cursor-pointer">
             <input type="checkbox" name="confirm" required className="mt-1" />
-            <span className="text-sm text-silver">I confirm I paid ₹{price} and attached the payment screenshot.</span>
+            <span className="text-sm text-silver">I confirm I paid ₹{price} to {upiId} and attached the payment screenshot.</span>
           </label>
           {err && <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>}
           <button type="submit" className="voxel-btn voxel-btn-emerald w-full" disabled={busy}>
