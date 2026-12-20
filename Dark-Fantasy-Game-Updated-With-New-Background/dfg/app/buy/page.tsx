@@ -283,7 +283,7 @@ export default function BuyPage() {
           )}
 
           <button type="submit" className="voxel-btn voxel-btn-emerald w-full" disabled={busy}>
-            {busy ? < SwordWitchSpinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
+            {busy ? <SwordWitchSpinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
           </button>
         </form>
       )}
