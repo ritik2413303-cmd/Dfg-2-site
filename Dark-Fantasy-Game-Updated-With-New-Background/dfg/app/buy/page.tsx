@@ -1,20 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SwordWitchSpinner } from "@/components/SwordWitchSpinner";
+
 
 const FALLBACK_UPI_ID = "8577989016@fam";
 
-function Spinner({ label }: { label?: string }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin"
-      />
-      {label ? <span>{label}</span> : null}
-    </span>
-  );
-}
 
 function createSimplePdfBlob(lines: string[]): Blob {
   const esc = (s: string) =>
@@ -292,7 +283,7 @@ export default function BuyPage() {
           )}
 
           <button type="submit" className="voxel-btn voxel-btn-emerald w-full" disabled={busy}>
-            {busy ? <Spinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
+            {busy ? < SwordWitchSpinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
           </button>
         </form>
       )}
