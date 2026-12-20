@@ -4,6 +4,18 @@ import Link from "next/link";
 
 const FALLBACK_UPI_ID = "8577989016@fam";
 
+function Spinner({ label }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className="h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin"
+      />
+      {label ? <span>{label}</span> : null}
+    </span>
+  );
+}
+
 function createSimplePdfBlob(lines: string[]): Blob {
   const esc = (s: string) =>
     s
@@ -12,7 +24,14 @@ function createSimplePdfBlob(lines: string[]): Blob {
       .replace(/\(/g, "\\(")
       .replace(/\)/g, "\\)");
 
-  const streamLines = ["BT", "/F1 18 Tf", "50 780 Td", "(DARK FANTASY GAME - ORDER RECEIPT) Tj", "/F1 12 Tf", "0 -30 Td"];
+  const streamLines = [
+    "BT",
+    "/F1 18 Tf",
+    "50 780 Td",
+    "(DARK FANTASY GAME - ORDER RECEIPT) Tj",
+    "/F1 12 Tf",
+    "0 -30 Td"
+  ];
   lines.forEach((line, idx) => {
     if (idx > 0) streamLines.push("0 -22 Td");
     streamLines.push(`(${esc(line)}) Tj`);
@@ -45,13 +64,12 @@ function createSimplePdfBlob(lines: string[]): Blob {
   return new Blob([pdf], { type: "application/pdf" });
 }
 
-function downloadOrderPdf(data: { orderId: string; password: string; customer: string; utr: string; price: number }) {
+function downloadOrderPdf(data: { orderId: string; password: string; customer: string; price: number }) {
   const blob = createSimplePdfBlob([
     "--------------------------------------------------",
     `User ID / Username: ${data.orderId}`,
     `Order PIN: ${data.password}`,
-    `Customer Name: ${data.customer}`,
-    `UTR: ${data.utr}`,
+    `UPI Name: ${data.customer}`,
     `Amount Paid: Rs. ${data.price}`,
     `Status: PENDING VERIFICATION`,
     `Date: ${new Date().toLocaleString("en-IN")}`,
@@ -112,21 +130,16 @@ export default function BuyPage() {
     const f = new FormData(formEl);
     const username = String(f.get("username") || "").trim().toLowerCase();
     const customer = String(f.get("customer") || "").trim();
-    const utr = String(f.get("utr") || "").trim().toUpperCase();
     const pin = String(f.get("pin") || "").trim();
     const proof = f.get("proof") as File | null;
 
     if (!proof || proof.size === 0) {
       setBusy(false);
-      setErr("Please attach your payment screenshot after completing the UPI payment.");
+      setErr("कृपया पेमेंट करने के बाद स्क्रीनशॉट अटैच करें।");
       return;
     }
 
-    if (!/^[A-Z0-9]{8,30}$/.test(utr)) {
-      setBusy(false);
-      setErr("Enter a valid 12-digit UTR / reference number from your UPI app.");
-      return;
-    }
+    const autoRef = `UPI${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
 
     try {
       const r = await fetch("/api/orders", {
@@ -136,7 +149,7 @@ export default function BuyPage() {
           username,
           customer,
           sender: customer,
-          utr,
+          utr: autoRef,
           pin,
           confirm: f.get("confirm") === "on"
         })
@@ -144,7 +157,7 @@ export default function BuyPage() {
       const d = await r.json();
       if (!r.ok) {
         setBusy(false);
-        setErr(d.error || "Could not create order.");
+        setErr(d.error || "ऑर्डर सेव नहीं हो पाया।");
         return;
       }
 
@@ -154,10 +167,10 @@ export default function BuyPage() {
       const upRes = await fetch("/api/portal/upload", { method: "POST", body: fd });
       if (!upRes.ok) {
         const upErr = await upRes.json().catch(() => ({}));
-        setUploadNote(upErr.error || "Order saved, but screenshot upload failed. Re-upload inside /portal.");
+        setUploadNote(upErr.error || "ऑर्डर सेव हो गया है, लेकिन स्क्रीनशॉट अपलोड नहीं हुआ। /portal में दोबारा डाल दें।");
       }
 
-      const summary = { ...d, customer, utr, price: d.price ?? price };
+      const summary = { ...d, customer, price: d.price ?? price };
       setBusy(false);
       setDone(summary);
       try {
@@ -165,30 +178,28 @@ export default function BuyPage() {
           orderId: summary.orderId,
           password: summary.password,
           customer,
-          utr,
           price: summary.price
         });
       } catch {}
     } catch {
       setBusy(false);
-      setErr("Network error while submitting.");
+      setErr("नेटवर्क एरर आया, कृपया दोबारा कोशिश करें।");
     }
   }
 
   if (done) {
     return (
-      <main className="max-w-xl mx-auto w-full px-4 py-10">
+      <main className="max-w-xl mx-auto w-full px-4 py-10 font-sans">
         <div className="voxel-card space-y-4">
           <span className="voxel-badge text-amber-300 border-amber-400">STATUS: PENDING</span>
-          <h1 className="font-display font-bold text-2xl text-white">Keep This PDF Safe</h1>
+          <h1 className="font-semibold text-2xl text-white">इस PDF रसीद को संभालकर रखें</h1>
           <p className="text-silver text-sm">
-            Receipt downloaded. User ID: <b className="text-amber-300">{done.orderId}</b> · PIN:{" "}
-            <b className="text-violet-200">{done.password}</b> · UTR: <b className="font-mono text-white">{done.utr}</b>.
-            Verification is currently pending.
+            रसीद डाउनलोड हो गई है। User ID: <b className="text-amber-300">{done.orderId}</b> · PIN:{" "}
+            <b className="text-violet-200">{done.password}</b> · अभी वेरिफिकेशन पेंडिंग है।
           </p>
           {uploadNote && <p className="text-amber-300 text-sm">{uploadNote}</p>}
           <Link className="voxel-btn voxel-btn-gold w-full text-center" href="/portal">
-            OPEN PORTAL WITH USER ID &amp; PIN →
+            User ID और PIN से पोर्टल खोलें →
           </Link>
         </div>
       </main>
@@ -196,10 +207,10 @@ export default function BuyPage() {
   }
 
   return (
-    <main className="max-w-xl mx-auto w-full px-4 py-8 space-y-6">
+    <main className="max-w-xl mx-auto w-full px-4 py-8 space-y-6 font-sans">
       <section className="voxel-card space-y-4">
-        <p className="font-voxel text-xs text-violet-300">STEP 1 · FIXED ₹{price} UPI APP</p>
-        <h1 className="font-display font-bold text-2xl text-white">Buy Dark Fantasy Game</h1>
+        <p className="text-xs font-medium text-violet-300">स्टेप 1 · फिक्स्ड ₹{price} UPI ऐप</p>
+        <h1 className="font-semibold text-2xl text-white">Buy Dark Fantasy Game</h1>
         <p className="text-xs text-silver font-mono">UPI ID: {upiId}</p>
         <button type="button" className="voxel-btn voxel-btn-gold w-full" onClick={openUpiApp}>
           PAY ₹{price} VIA UPI APP
@@ -210,47 +221,78 @@ export default function BuyPage() {
             className="text-xs underline text-silver"
             onClick={() => setUpiOpened(true)}
           >
-            Already paid in UPI app? Unlock screenshot &amp; PIN form
+            UPI ऐप में पे कर दिया? नीचे वाला फॉर्म खोलें
           </button>
         )}
       </section>
 
       {upiOpened && (
         <form onSubmit={submit} className="voxel-card space-y-4">
-          <p className="font-voxel text-xs text-emerald-300">STEP 2 · UTR, SCREENSHOT, USER ID &amp; PIN</p>
+          <p className="text-xs font-medium text-emerald-300">स्टेप 2 · डिटेल्स और स्क्रीनशॉट</p>
+
           <label className="block space-y-1">
-            <span className="font-voxel text-xs text-silver">12-DIGIT UTR / REF NO. *</span>
+            <span className="text-sm font-medium text-silver">
+              UPI Name <span className="text-xs text-violet-200">(जो आपके बैंक अकाउंट में है)</span> *
+            </span>
             <input
-              name="utr"
+              name="customer"
               required
-              pattern="[A-Za-z0-9]{8,30}"
-              placeholder="e.g. 601234567890"
+              minLength={2}
+              maxLength={80}
+              placeholder="e.g. Rahul Verma"
+              className="voxel-inp"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-silver">
+              PAYMENT SCREENSHOT <span className="text-xs text-violet-200">(यहाँ पेमेंट की फोटो दें)</span> *
+            </span>
+            <input
+              name="proof"
+              type="file"
+              required
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              className="voxel-inp text-sm"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-silver">User ID / Username *</span>
+            <input
+              name="username"
+              required
+              pattern="[A-Za-z0-9_]{3,20}"
+              placeholder="e.g. rahul07"
               className="voxel-inp font-mono"
             />
           </label>
+
           <label className="block space-y-1">
-            <span className="font-voxel text-xs text-silver">PAYMENT SCREENSHOT *</span>
-            <input name="proof" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="voxel-inp text-sm" />
+            <span className="text-sm font-medium text-silver">4–6 Digit PIN *</span>
+            <input
+              name="pin"
+              required
+              pattern="[0-9]{4,6}"
+              inputMode="numeric"
+              placeholder="4 से 6 अंकों का PIN"
+              className="voxel-inp font-mono"
+            />
           </label>
-          <label className="block space-y-1">
-            <span className="font-voxel text-xs text-silver">YOUR NAME *</span>
-            <input name="customer" required minLength={2} maxLength={80} className="voxel-inp" />
-          </label>
-          <label className="block space-y-1">
-            <span className="font-voxel text-xs text-silver">CREATE USER ID / USERNAME *</span>
-            <input name="username" required pattern="[A-Za-z0-9_]{3,20}" className="voxel-inp font-mono" />
-          </label>
-          <label className="block space-y-1">
-            <span className="font-voxel text-xs text-silver">SET 4–6 DIGIT PIN *</span>
-            <input name="pin" required pattern="[0-9]{4,6}" inputMode="numeric" className="voxel-inp font-mono" />
-          </label>
+
           <label className="flex items-start gap-2 cursor-pointer">
             <input type="checkbox" name="confirm" required className="mt-1" />
-            <span className="text-sm text-silver">I confirm I paid ₹{price} to {upiId} and attached the payment screenshot.</span>
+            <span className="text-sm text-silver">
+              मैं कन्फर्म करता हूँ कि मैंने {upiId} पर ₹{price} पे कर दिए हैं और स्क्रीनशॉट लगा दिया है।
+            </span>
           </label>
-          {err && <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>}
+
+          {err && (
+            <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>
+          )}
+
           <button type="submit" className="voxel-btn voxel-btn-emerald w-full" disabled={busy}>
-            {busy ? "SAVING..." : "SAVE & DOWNLOAD PDF RECEIPT"}
+            {busy ? <Spinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
           </button>
         </form>
       )}
