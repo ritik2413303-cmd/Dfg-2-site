@@ -1,68 +1,95 @@
-﻿import { db, guard, limited, J, setSession } from "@/lib/server";
-import { z } from "zod";
-import bcrypt from "bcryptjs";
+import { NextResponse } from "next/server";
+import crypto from "crypto";
 
-const OrderSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9_]{3,20}$/, "Username must be 3-20 characters (only letters, numbers, or _)"),
-  customer: z.string().trim().min(2, "Enter your full name (2-80 characters)").max(80),
-  sender: z.string().trim().min(2, "Enter the UPI payer name (2-80 characters)").max(80),
-  utr: z.string().trim().regex(/^[A-Za-z0-9]{8,30}$/, "UTR / reference must be 8-30 letters or digits"),
-  pin: z.string().trim().regex(/^[0-9]{4,6}$/, "PIN must be 4 to 6 digits (numbers only)"),
-  confirm: z.literal(true, { errorMap: () => ({ message: "Please confirm you paid the exact ₹299 amount." }) })
-});
+function verifyOtpToken(token: string, expectedEmail: string): boolean {
+  const secret = process.env.OTP_SECRET || "";
+  if (!secret || !token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  const [emailB64, expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || Date.now() > exp) return false;
+
+  const expectedSig = crypto
+    .createHmac("sha256", secret)
+    .update(`${emailB64}.${expStr}`)
+    .digest("base64url");
+
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+
+  const decodedEmail = Buffer.from(emailB64, "base64url").toString("utf8").toLowerCase();
+  return decodedEmail === expectedEmail;
+}
+
+async function sendResendEmail(params: { to: string[]; subject: string; text: string }) {
+  const apiKey = process.env.RESEND_API_KEY || "";
+  const from = process.env.MAIL_FROM || "onboarding@resend.dev";
+  if (!apiKey) throw new Error("RESEND_API_KEY missing");
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "User-Agent": "dfg-site/1.0"
+    },
+    body: JSON.stringify({
+      from,
+      to: params.to,
+      subject: params.subject,
+      text: params.text
+    })
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Resend failed (${res.status}): ${body}`);
+  }
+}
 
 export async function POST(req: Request) {
-  const g = await guard();
-  if (!g.ok) return J({ error: "Invalid request origin. Refresh the page and try again." }, 403);
+  try {
+    const body = await req.json();
+    const upiName = String(body?.upiName || "").trim();
+    const email = String(body?.email || "").trim().toLowerCase();
+    const otpToken = String(body?.otpToken || "").trim();
+    const price = Number(body?.price ?? 299);
 
-  if (await limited("order:" + g.ip, 20, 3600_000)) {
-    return J({ error: "Too many order submissions from this network. Please wait a few minutes and try again." }, 429);
-  }
-
-  const body = await req.json().catch(() => ({}));
-  const parsed = OrderSchema.safeParse(body);
-  if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0]?.message || "Check your details and tick the confirmation box.";
-    return J({ error: firstIssue }, 400);
-  }
-
-  const { data: settings } = await db.from("settings").select("price_inr").eq("id", 1).maybeSingle();
-  const priceInr = settings?.price_inr ?? 299;
-
-  const id = parsed.data.username;
-  const pass = parsed.data.pin;
-
-  const { error: orderErr } = await db.from("orders").insert({
-    id,
-    customer_name: parsed.data.customer,
-    price_inr: priceInr,
-    access_hash: await bcrypt.hash(pass, 12)
-  });
-  if (orderErr) {
-    if (orderErr.code === "23505") {
-      return J({ error: "This User ID / Username is already taken. Please try another one (e.g. add numbers)." }, 409);
+    if (upiName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Invalid UPI Name or Gmail ID." }, { status: 400 });
     }
-    return J({ error: "Could not create order. Please try again." }, 500);
+
+    if (!verifyOtpToken(otpToken, email)) {
+      return NextResponse.json({ error: "OTP verification required." }, { status: 401 });
+    }
+
+    const adminEmails = String(process.env.ADMIN_ALERT_EMAILS || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (adminEmails.length === 0) {
+      return NextResponse.json({ error: "Admin alert emails not configured." }, { status: 500 });
+    }
+
+    // 1. Admin(s) ko sirf UPI Name aur Gmail ID
+    await sendResendEmail({
+      to: adminEmails,
+      subject: `DFG ₹${price} Payment Request`,
+      text: `UPI Name: ${upiName}\nGmail ID: ${email}`
+    });
+
+    // 2. User ko exact pending message
+    await sendResendEmail({
+      to: [email],
+      subject: "Dark Fantasy Game - Request Pending",
+      text: "Your request is pending. Within 24 hours you will receive the full game code on Gmail."
+    });
+
+    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || "Failed to send emails." }, { status: 500 });
   }
-
-  const { error: payErr } = await db.from("payment_submissions").insert({
-    order_id: id,
-    sender_name: parsed.data.sender,
-    utr: parsed.data.utr.toUpperCase()
-  });
-  if (payErr) {
-    await db.from("orders").delete().eq("id", id);
-    return J(
-      { error: payErr.code === "23505" ? "This UTR / transaction reference has already been submitted." : "Could not save payment details." },
-      409
-    );
-  }
-
-  await setSession("dfg_c", { oid: id }, 8);
-
-  return J({ orderId: id, password: pass, price: priceInr });
 }
