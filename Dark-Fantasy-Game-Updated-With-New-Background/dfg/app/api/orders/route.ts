@@ -1,6 +1,6 @@
-import { sendMail } from "@/lib/mail
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { sendMail } from "@/lib/mail";
 
 function verifyOtpToken(token: string, expectedEmail: string): boolean {
   const secret = process.env.OTP_SECRET || "";
@@ -22,32 +22,6 @@ function verifyOtpToken(token: string, expectedEmail: string): boolean {
 
   const decodedEmail = Buffer.from(emailB64, "base64url").toString("utf8").toLowerCase();
   return decodedEmail === expectedEmail;
-}
-
-async function sendResendEmail(params: { to: string[]; subject: string; text: string }) {
-  const apiKey = process.env.RESEND_API_KEY || "";
-  const from = process.env.MAIL_FROM || "onboarding@resend.dev";
-  if (!apiKey) throw new Error("RESEND_API_KEY missing");
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "User-Agent": "dfg-site/1.0"
-    },
-    body: JSON.stringify({
-      from,
-      to: params.to,
-      subject: params.subject,
-      text: params.text
-    })
-  });
-
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Resend failed (${res.status}): ${body}`);
-  }
 }
 
 export async function POST(req: Request) {
@@ -75,16 +49,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Admin alert emails not configured." }, { status: 500 });
     }
 
-    // 1. Admin(s) ko sirf UPI Name aur Gmail ID
-    await sendResendEmail({
+    await sendMail({
       to: adminEmails,
       subject: `DFG ₹${price} Payment Request`,
-      text: `UPI Name: ${upiName}\nGmail ID: ${email}`
+      text: `Gmail ID: ${email}\nUPI Name: ${upiName}`
     });
 
-    // 2. User ko exact pending message
-    await sendResendEmail({
-      to: [email],
+    await sendMail({
+      to: email,
       subject: "Dark Fantasy Game - Request Pending",
       text: "Your request is pending. Within 24 hours you will receive the full game code on Gmail."
     });
