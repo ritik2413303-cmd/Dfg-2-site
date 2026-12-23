@@ -1,90 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { SwordWitchSpinner } from "@/components/SwordWitchSpinner";
-
 
 const FALLBACK_UPI_ID = "8577989016@fam";
 
-
-function createSimplePdfBlob(lines: string[]): Blob {
-  const esc = (s: string) =>
-    s
-      .replace(/[^\x20-\x7E]/g, " ")
-      .replace(/\\/g, "\\\\")
-      .replace(/\(/g, "\\(")
-      .replace(/\)/g, "\\)");
-
-  const streamLines = [
-    "BT",
-    "/F1 18 Tf",
-    "50 780 Td",
-    "(DARK FANTASY GAME - ORDER RECEIPT) Tj",
-    "/F1 12 Tf",
-    "0 -30 Td"
-  ];
-  lines.forEach((line, idx) => {
-    if (idx > 0) streamLines.push("0 -22 Td");
-    streamLines.push(`(${esc(line)}) Tj`);
-  });
-  streamLines.push("ET");
-
-  const stream = streamLines.join("\n");
-  const objects = [
-    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
-    `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
-    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
-  ];
-
-  let pdf = "%PDF-1.4\n";
-  const offsets: number[] = [0];
-  for (const obj of objects) {
-    offsets.push(pdf.length);
-    pdf += obj;
-  }
-
-  const xrefStart = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i <= objects.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-  return new Blob([pdf], { type: "application/pdf" });
-}
-
-function downloadOrderPdf(data: { orderId: string; password: string; customer: string; price: number }) {
-  const blob = createSimplePdfBlob([
-    "--------------------------------------------------",
-    `User ID / Username: ${data.orderId}`,
-    `Order PIN: ${data.password}`,
-    `UPI Name: ${data.customer}`,
-    `Amount Paid: Rs. ${data.price}`,
-    `Status: PENDING VERIFICATION`,
-    `Date: ${new Date().toLocaleString("en-IN")}`,
-    "--------------------------------------------------",
-    "Keep this PDF safe. Open /portal with User ID & PIN",
-    "to check approval and get your activation code."
-  ]);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Receipt-${data.orderId}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export default function BuyPage() {
   const [cfg, setCfg] = useState<any>({ price: 299, upi: FALLBACK_UPI_ID, payee: "Dark Fantasy Game" });
-  const [upiOpened, setUpiOpened] = useState(false);
+
+  // Step 1: UPI Name + Gmail + OTP
+  const [upiName, setUpiName] = useState("");
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpToken, setOtpToken] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+
+  // Step 2: UPI App -> Done unlocks only after click
+  const [upiClicked, setUpiClicked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
-  const [uploadNote, setUploadNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<any>(null);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     fetch("/api/config")
@@ -105,93 +42,110 @@ export default function BuyPage() {
   const payee = encodeURIComponent(String(cfg?.payee || "Dark Fantasy Game"));
   const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payee}&am=${price}&cu=INR`;
 
-  function openUpiApp() {
+  async function handleSendOtp() {
     setErr("");
-    setUpiOpened(true);
-    window.location.href = upiIntentUrl;
-  }
-
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setErr("");
-    setUploadNote("");
-    setBusy(true);
-
-    const formEl = e.currentTarget;
-    const f = new FormData(formEl);
-    const username = String(f.get("username") || "").trim().toLowerCase();
-    const customer = String(f.get("customer") || "").trim();
-    const pin = String(f.get("pin") || "").trim();
-    const proof = f.get("proof") as File | null;
-
-    if (!proof || proof.size === 0) {
-      setBusy(false);
-      setErr("कृपया पेमेंट करने के बाद स्क्रीनशॉट अटैच करें।");
+    const cleanName = upiName.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      setErr("कृपया अपना UPI Name (जिस ऐप से ट्रांजैक्शन करेंगे, उसी का नाम) लिखें।");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErr("कृपया सही Gmail ID डालें।");
       return;
     }
 
-    const autoRef = `UPI${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+    setSendingOtp(true);
+    try {
+      const r = await fetch("/api/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, upiName: cleanName })
+      });
+      const d = await r.json().catch(() => ({}));
+      setSendingOtp(false);
+      if (!r.ok) {
+        setErr(d.error || "OTP नहीं भेजा जा सका।");
+        return;
+      }
+      setOtpSent(true);
+    } catch {
+      setSendingOtp(false);
+      setErr("नेटवर्क एरर आया, OTP दोबारा भेजें।");
+    }
+  }
 
+  async function handleVerifyOtp() {
+    setErr("");
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setErr("6 अंकों का सही OTP डालें।");
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      const r = await fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: otp.trim() })
+      });
+      const d = await r.json().catch(() => ({}));
+      setVerifyingOtp(false);
+      if (!r.ok || !d.otpToken) {
+        setErr(d.error || "OTP गलत या expire हो गया है।");
+        return;
+      }
+      setOtpToken(d.otpToken);
+      setOtpVerified(true);
+    } catch {
+      setVerifyingOtp(false);
+      setErr("OTP verify करने में दिक्कत आई।");
+    }
+  }
+
+  function handlePayViaUpi() {
+    setErr("");
+    setUpiClicked(true);
+    window.location.href = upiIntentUrl;
+  }
+
+  async function handleDoneConfirm() {
+    if (!upiClicked || submitting) return;
+    setErr("");
+    setSubmitting(true);
     try {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username,
-          customer,
-          sender: customer,
-          utr: autoRef,
-          pin,
-          confirm: f.get("confirm") === "on"
+          upiName: upiName.trim(),
+          email: email.trim().toLowerCase(),
+          otpToken,
+          price
         })
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
+      setSubmitting(false);
       if (!r.ok) {
-        setBusy(false);
-        setErr(d.error || "ऑर्डर सेव नहीं हो पाया।");
+        setErr(d.error || "रिक्वेस्ट नहीं भेजी जा सकी।");
         return;
       }
-
-      const fd = new FormData();
-      fd.set("file", proof);
-      fd.set("kind", "payment");
-      const upRes = await fetch("/api/portal/upload", { method: "POST", body: fd });
-      if (!upRes.ok) {
-        const upErr = await upRes.json().catch(() => ({}));
-        setUploadNote(upErr.error || "ऑर्डर सेव हो गया है, लेकिन स्क्रीनशॉट अपलोड नहीं हुआ। /portal में दोबारा डाल दें।");
-      }
-
-      const summary = { ...d, customer, price: d.price ?? price };
-      setBusy(false);
-      setDone(summary);
-      try {
-        downloadOrderPdf({
-          orderId: summary.orderId,
-          password: summary.password,
-          customer,
-          price: summary.price
-        });
-      } catch {}
+      setDone(true);
     } catch {
-      setBusy(false);
-      setErr("नेटवर्क एरर आया, कृपया दोबारा कोशिश करें।");
+      setSubmitting(false);
+      setErr("नेटवर्क एरर आया, दोबारा कोशिश करें।");
     }
   }
 
   if (done) {
     return (
       <main className="max-w-xl mx-auto w-full px-4 py-10 font-sans">
-        <div className="voxel-card space-y-4">
-          <span className="voxel-badge text-amber-300 border-amber-400">STATUS: PENDING</span>
-          <h1 className="font-semibold text-2xl text-white">इस PDF रसीद को संभालकर रखें</h1>
+        <div className="voxel-card space-y-3">
+          <span className="voxel-badge text-amber-300 border-amber-400">PENDING</span>
+          <h1 className="font-semibold text-2xl text-white">Request Sent</h1>
           <p className="text-silver text-sm">
-            रसीद डाउनलोड हो गई है। User ID: <b className="text-amber-300">{done.orderId}</b> · PIN:{" "}
-            <b className="text-violet-200">{done.password}</b> · अभी वेरिफिकेशन पेंडिंग है।
+            Your request is pending. Within 24 hours you will receive the full game code on Gmail (
+            <b className="text-white">{email}</b>).
           </p>
-          {uploadNote && <p className="text-amber-300 text-sm">{uploadNote}</p>}
-          <Link className="voxel-btn voxel-btn-gold w-full text-center" href="/portal">
-            User ID और PIN से पोर्टल खोलें →
-          </Link>
         </div>
       </main>
     );
@@ -199,93 +153,96 @@ export default function BuyPage() {
 
   return (
     <main className="max-w-xl mx-auto w-full px-4 py-8 space-y-6 font-sans">
-      <section className="voxel-card space-y-4">
-        <p className="text-xs font-medium text-violet-300">स्टेप 1 · फिक्स्ड ₹{price} UPI ऐप</p>
-        <h1 className="font-semibold text-2xl text-white">Buy Dark Fantasy Game</h1>
-        <p className="text-xs text-silver font-mono">UPI ID: {upiId}</p>
-        <button type="button" className="voxel-btn voxel-btn-gold w-full" onClick={openUpiApp}>
-          PAY ₹{price} VIA UPI APP
-        </button>
-        {!upiOpened && (
-          <button
-            type="button"
-            className="text-xs underline text-silver"
-            onClick={() => setUpiOpened(true)}
-          >
-            UPI ऐप में पे कर दिया? नीचे वाला फॉर्म खोलें
-          </button>
-        )}
-      </section>
-
-      {upiOpened && (
-        <form onSubmit={submit} className="voxel-card space-y-4">
-          <p className="text-xs font-medium text-emerald-300">स्टेप 2 · डिटेल्स और स्क्रीनशॉट</p>
+      {!otpVerified ? (
+        <section className="voxel-card space-y-4">
+          <p className="text-xs font-medium text-violet-300">STEP 1 · UPI NAME &amp; GMAIL OTP</p>
+          <h1 className="font-semibold text-2xl text-white">Buy ₹{price}</h1>
 
           <label className="block space-y-1">
             <span className="text-sm font-medium text-silver">
-              UPI Name <span className="text-xs text-violet-200">(जो आपके बैंक अकाउंट में है)</span> *
+              UPI Name <span className="text-xs text-violet-200">(जिस ऐप से ट्रांजैक्शन करेंगे, उसी का UPI ID नाम)</span> *
             </span>
             <input
-              name="customer"
-              required
-              minLength={2}
-              maxLength={80}
+              value={upiName}
+              onChange={(e) => setUpiName(e.target.value)}
               placeholder="e.g. Rahul Verma"
               className="voxel-inp"
+              disabled={otpSent}
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="text-sm font-medium text-silver">
-              PAYMENT SCREENSHOT <span className="text-xs text-violet-200">(यहाँ पेमेंट की फोटो दें)</span> *
-            </span>
+            <span className="text-sm font-medium text-silver">Gmail ID *</span>
             <input
-              name="proof"
-              type="file"
-              required
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="voxel-inp text-sm"
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-silver">User ID / Username *</span>
-            <input
-              name="username"
-              required
-              pattern="[A-Za-z0-9_]{3,20}"
-              placeholder="e.g. rahul07"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@gmail.com"
               className="voxel-inp font-mono"
+              disabled={otpSent}
             />
           </label>
 
-          <label className="block space-y-1">
-            <span className="text-sm font-medium text-silver">4–6 Digit PIN *</span>
-            <input
-              name="pin"
-              required
-              pattern="[0-9]{4,6}"
-              inputMode="numeric"
-              placeholder="4 से 6 अंकों का PIN"
-              className="voxel-inp font-mono"
-            />
-          </label>
-
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input type="checkbox" name="confirm" required className="mt-1" />
-            <span className="text-sm text-silver">
-              मैं कन्फर्म करता हूँ कि मैंने {upiId} पर ₹{price} पे कर दिए हैं और स्क्रीनशॉट लगा दिया है।
-            </span>
-          </label>
-
-          {err && (
-            <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>
+          {!otpSent ? (
+            <button
+              type="button"
+              className="voxel-btn voxel-btn-gold w-full"
+              onClick={handleSendOtp}
+              disabled={sendingOtp}
+            >
+              {sendingOtp ? <SwordWitchSpinner /> : "Send Gmail OTP"}
+            </button>
+          ) : (
+            <div className="space-y-3">
+              <label className="block space-y-1">
+                <span className="text-sm font-medium text-silver">Enter 6-Digit Gmail OTP *</span>
+                <input
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="123456"
+                  className="voxel-inp font-mono"
+                />
+              </label>
+              <button
+                type="button"
+                className="voxel-btn voxel-btn-emerald w-full"
+                onClick={handleVerifyOtp}
+                disabled={verifyingOtp}
+              >
+                {verifyingOtp ? <SwordWitchSpinner /> : "Verify OTP & Continue"}
+              </button>
+            </div>
           )}
 
-          <button type="submit" className="voxel-btn voxel-btn-emerald w-full" disabled={busy}>
-            {busy ? <SwordWitchSpinner label="लोड हो रहा है..." /> : "Save & Download PDF Receipt"}
+          {err && <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>}
+        </section>
+      ) : (
+        <section className="voxel-card space-y-4">
+          <p className="text-xs font-medium text-emerald-300">STEP 2 · PAY ₹{price} VIA UPI APP</p>
+          <p className="text-sm text-silver">
+            UPI Name: <b className="text-white">{upiName}</b> · Gmail: <b className="text-violet-200">{email}</b>
+          </p>
+          <p className="text-xs text-silver font-mono">UPI ID: {upiId}</p>
+
+          <button type="button" className="voxel-btn voxel-btn-gold w-full" onClick={handlePayViaUpi}>
+            Pay ₹{price} via UPI App
           </button>
-        </form>
+
+          {upiClicked && (
+            <button
+              type="button"
+              className="voxel-btn voxel-btn-emerald w-full"
+              onClick={handleDoneConfirm}
+              disabled={submitting}
+            >
+              {submitting ? <SwordWitchSpinner /> : "Done"}
+            </button>
+          )}
+
+          {err && <p className="text-red-300 text-sm bg-red-950/60 border border-red-500/60 p-3">{err}</p>}
+        </section>
       )}
     </main>
   );
