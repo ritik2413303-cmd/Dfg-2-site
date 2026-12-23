@@ -47,11 +47,11 @@ export default function BuyPage() {
     const cleanName = upiName.trim();
     const cleanEmail = email.trim().toLowerCase();
     if (cleanName.length < 2) {
-      setErr("कृपया अपना UPI Name (जिस ऐप से ट्रांजैक्शन करेंगे, उसी का नाम) लिखें।");
+      setErr("Please enter the UPI name matching the app you will use.");
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErr("कृपया सही Gmail ID डालें।");
+      setErr("Please enter a valid Gmail address.");
       return;
     }
 
@@ -65,20 +65,20 @@ export default function BuyPage() {
       const d = await r.json().catch(() => ({}));
       setSendingOtp(false);
       if (!r.ok) {
-        setErr(d.error || "OTP नहीं भेजा जा सका।");
+        setErr(d.error || "Failed to send OTP.");
         return;
       }
       setOtpSent(true);
     } catch {
       setSendingOtp(false);
-      setErr("नेटवर्क एरर आया, OTP दोबारा भेजें।");
+      setErr("Network error while sending OTP. Please try again.");
     }
   }
 
   async function handleVerifyOtp() {
     setErr("");
     if (!/^\d{6}$/.test(otp.trim())) {
-      setErr("6 अंकों का सही OTP डालें।");
+      setErr("Please enter a valid 6-digit OTP.");
       return;
     }
     setVerifyingOtp(true);
@@ -91,14 +91,14 @@ export default function BuyPage() {
       const d = await r.json().catch(() => ({}));
       setVerifyingOtp(false);
       if (!r.ok || !d.otpToken) {
-        setErr(d.error || "OTP गलत या expire हो गया है।");
+        setErr(d.error || "OTP is invalid or expired.");
         return;
       }
       setOtpToken(d.otpToken);
       setOtpVerified(true);
     } catch {
       setVerifyingOtp(false);
-      setErr("OTP verify करने में दिक्कत आई।");
+      setErr("Failed to verify OTP. Please try again.");
     }
   }
 
@@ -126,13 +126,13 @@ export default function BuyPage() {
       const d = await r.json().catch(() => ({}));
       setSubmitting(false);
       if (!r.ok) {
-        setErr(d.error || "रिक्वेस्ट नहीं भेजी जा सकी।");
+        setErr(d.error || "Could not submit your request.");
         return;
       }
       setDone(true);
     } catch {
       setSubmitting(false);
-      setErr("नेटवर्क एरर आया, दोबारा कोशिश करें।");
+      setErr("Network error while submitting. Please try again.");
     }
   }
 
@@ -141,7 +141,7 @@ export default function BuyPage() {
       <main className="max-w-xl mx-auto w-full px-4 py-10 font-sans">
         <div className="voxel-card space-y-3">
           <span className="voxel-badge text-amber-300 border-amber-400">PENDING</span>
-          <h1 className="font-semibold text-2xl text-white">Request Sent</h1>
+          <h1 className="font-semibold text-2xl text-white">Request Submitted</h1>
           <p className="text-silver text-sm">
             Your request is pending. Within 24 hours you will receive the full game code on Gmail (
             <b className="text-white">{email}</b>).
@@ -160,7 +160,7 @@ export default function BuyPage() {
 
           <label className="block space-y-1">
             <span className="text-sm font-medium text-silver">
-              UPI Name <span className="text-xs text-violet-200">(जिस ऐप से ट्रांजैक्शन करेंगे, उसी का UPI ID नाम)</span> *
+              UPI Name <span className="text-xs text-violet-200">(Name on the UPI ID you will pay from)</span> *
             </span>
             <input
               value={upiName}
