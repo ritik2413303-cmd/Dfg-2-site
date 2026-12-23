@@ -1,6 +1,6 @@
-import { sendMail } from "@/lib/mail
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { sendMail } from "@/lib/mail";
 
 function signPayload(payloadB64: string): string {
   const secret = process.env.OTP_SECRET || "";
@@ -18,39 +18,22 @@ export async function POST(req: Request) {
     }
 
     const secret = process.env.OTP_SECRET || "";
-    const apiKey = process.env.RESEND_API_KEY || "";
-    const from = process.env.MAIL_FROM || "onboarding@resend.dev";
-
-    if (!secret || !apiKey) {
-      return NextResponse.json({ error: "OTP mail service is not configured on server." }, { status: 500 });
+    if (!secret) {
+      return NextResponse.json({ error: "OTP secret is not configured." }, { status: 500 });
     }
 
     const otp = String(crypto.randomInt(100000, 999999));
-    const exp = Date.now() + 10 * 60 * 1000; // 10 min
+    const exp = Date.now() + 10 * 60 * 1000;
     const otpHash = crypto.createHmac("sha256", secret).update(`${email}:${otp}`).digest("hex");
     const challengeB64 = Buffer.from(JSON.stringify({ email, exp, otpHash }), "utf8").toString("base64url");
     const sig = signPayload(challengeB64);
     const challenge = `${challengeB64}.${sig}`;
 
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "User-Agent": "dfg-site/1.0"
-      },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: "Dark Fantasy Game - OTP Verification",
-        text: `Your 6-digit OTP is ${otp}. It is valid for 10 minutes.`
-      })
+    await sendMail({
+      to: email,
+      subject: "Dark Fantasy Game - OTP Verification",
+      text: `Your 6-digit OTP is ${otp}. It is valid for 10 minutes.`
     });
-
-    if (!res.ok) {
-      const details = await res.text().catch(() => "");
-      return NextResponse.json({ error: `Failed to send OTP (${res.status}): ${details}` }, { status: 502 });
-    }
 
     const response = NextResponse.json({ ok: true });
     response.cookies.set("dfg_otp_challenge", challenge, {
