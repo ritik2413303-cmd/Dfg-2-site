@@ -1,3 +1,4 @@
+import { sendMail } from "@/lib/mail
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 
