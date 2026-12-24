@@ -18,13 +18,13 @@
 }
 
 body {
-  background: var(--bg-ink);
-  color: #e4e6f0;
-  font-family: 'Crimson Pro', Georgia, serif;
-  font-size: 18px;
-  min-height: 100vh;
-  overflow-x: hidden;
+  background-image: url('/new-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
+
 
 ::selection {
   background: #7c3aed;
