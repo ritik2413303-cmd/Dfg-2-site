@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Pro:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -18,13 +18,10 @@
 }
 
 body {
-  background-image: url('/new-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  background-color: var(--bg-ink);
+  color: #f1f5f9;
+  font-family: 'Cinzel', Georgia, serif;
 }
-
 
 ::selection {
   background: #7c3aed;
@@ -36,15 +33,15 @@ body {
 }
 
 .font-pixel {
-  font-family: 'Press Start 2P', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   letter-spacing: 0.04em;
 }
 
 .font-voxel {
-  font-family: 'Silkscreen', monospace;
+  font-family: 'Cinzel', Georgia, serif;
 }
 
-/* Minecraft-inspired Voxel Card with 3D block bevel & obsidian glow */
+/* Dark Fantasy Card */
 .voxel-card {
   position: relative;
   background: linear-gradient(180deg, rgba(25, 21, 43, 0.92) 0%, rgba(14, 12, 24, 0.95) 100%);
@@ -64,13 +61,13 @@ body {
   border-color: #6d4cc2;
 }
 
-/* Voxel / Minecraft Block Button */
+/* Dark Fantasy Button */
 .voxel-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  font-family: 'Silkscreen', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -156,11 +153,11 @@ body {
   padding: 1.05rem 2.6rem;
 }
 
-/* Voxel Input Fields */
+/* Input Fields */
 .voxel-inp {
   width: 100%;
-  background: #0b0914;
-  border: 3px solid #3b315c;
+  background: rgba(12, 10, 22, 0.9);
+  border: 2px solid #433769;
   box-shadow:
     inset 3px 3px 0px rgba(0, 0, 0, 0.85),
     inset -2px -2px 0px rgba(139, 92, 246, 0.14);
@@ -180,20 +177,20 @@ body {
     0 0 14px rgba(155, 93, 229, 0.45);
 }
 
-/* Voxel Pixel Badge */
+/* Badge */
 .voxel-badge {
   display: inline-block;
-  font-family: 'Silkscreen', monospace;
+  font-family: 'Cinzel', Georgia, serif;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 0.28rem 0.65rem;
   border: 2px solid #5b4b8a;
   background: rgba(28, 22, 50, 0.9);
-  box-shadow: inset 2px 2px 0px rgba(255,255,255,0.12), inset -2px -2px 0px rgba(0,0,0,0.7);
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.12), inset -2px -2px 0px rgba(0, 0, 0, 0.8);
 }
 
-/* Background & Pixel Dark-Fantasy Atmosphere (yu.png) */
+/* Background & Dark-Fantasy Atmosphere */
 .scene {
   position: fixed;
   inset: 0;
@@ -202,117 +199,9 @@ body {
   overflow: hidden;
   background-color: #090612;
   background-image:
-    linear-gradient(180deg, rgba(9, 6, 18, 0.42) 0%, rgba(12, 7, 22, 0.52) 48%, rgba(8, 5, 16, 0.84) 100%),
-    url('/dark-fantasy-bg.png');
+    linear-gradient(180deg, rgba(9, 6, 18, 0.42) 0%, rgba(12, 7, 22, 0.52) 48%, rgba(8, 7, 13, 0.72) 100%),
+    url('/new-bg.jpg');
   background-position: center top;
   background-size: cover;
   background-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-
-@media (min-width: 1024px) {
-  .scene {
-    background-image:
-      radial-gradient(ellipse at 50% 45%, rgba(9, 6, 18, 0.55) 0%, rgba(9, 6, 18, 0.22) 55%, rgba(6, 4, 12, 0.72) 100%),
-      url('/dark-fantasy-bg.png');
-    background-position: center 22%;
-    background-size: cover;
-  }
-}
-
-.scene-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 90%);
-}
-
-.scene-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(3, 2, 8, 0.82) 100%);
-}
-
-/* Floating Voxel Ember Particles */
-.voxel-particle {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: #a855f7;
-  box-shadow: 0 0 12px #a855f7, inset 2px 2px 0 rgba(255, 255, 255, 0.45);
-  animation: floatVoxel 9s ease-in-out infinite;
-  opacity: 0.65;
-}
-
-.voxel-particle.gold {
-  background: #f59e0b;
-  box-shadow: 0 0 12px #f59e0b, inset 2px 2px 0 rgba(255, 255, 255, 0.5);
-}
-
-.hero {
-  animation: rise 1s cubic-bezier(0.2, 0.75, 0.2, 1) both;
-}
-
-.title-glow {
-  color: #f5f3ff;
-  text-shadow:
-    0 4px 0 #1e1035,
-    0 0 24px rgba(245, 158, 11, 0.65),
-    0 0 60px rgba(139, 92, 246, 0.8);
-}
-
-.gate {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: radial-gradient(circle at 50% 55%, #3b1d72 0%, #090612 72%);
-  animation: gateOpen 0.75s ease-in forwards;
-}
-
-main {
-  position: relative;
-  z-index: 1;
-  animation: fadeIn 0.55s ease both;
-}
-
-@keyframes floatVoxel {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-    opacity: 0.35;
-  }
-  50% {
-    transform: translateY(-28px) rotate(90deg);
-    opacity: 0.85;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes gateOpen {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
 }
