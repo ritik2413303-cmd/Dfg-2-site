@@ -1,21 +1,28 @@
 import "./globals.css";
 import Scene from "@/components/Scene";
 import Navbar from "@/components/Navbar";
+import { Cinzel } from "next/font/google";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-cinzel",
+});
 
 export const metadata = {
   title: "DARK FANTASY GAME — FULL VERSION PURCHASE",
-  description: "Unlock the full voxel dark-fantasy adventure for ₹299."
+  description: "Unlock the full voxel dark-fantasy adventure for ₹299.",
 };
 
 export const viewport = {
   width: "device-width",
-  initialScale: 1
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex flex-col min-h-screen">
+    <html lang="en" className={cinzel.variable}>
+      <body className={`${cinzel.className} flex flex-col min-h-screen`}>
         <Scene />
         <Navbar />
         <div className="flex-1 flex flex-col">{children}</div>
