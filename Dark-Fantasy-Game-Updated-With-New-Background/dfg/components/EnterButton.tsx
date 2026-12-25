@@ -18,7 +18,7 @@ export default function EnterButton() {
         }}
       >
         <span>⚔️</span>
-        <span>ENTER &amp; BUY — ₹299</span>
+        <span>ENTER &amp; BUY</span>
       </button>
       {go && <div className="gate" aria-hidden="true" />}
     </>
