@@ -136,14 +136,14 @@ export default function BuyPage() {
     }
   }
 
-  if (done) {
+   if (done) {
     return (
       <main className="max-w-xl mx-auto w-full px-4 py-10 font-sans">
         <div className="voxel-card space-y-3">
-          <span className="voxel-badge text-amber-300 border-amber-400">PENDING</span>
-          <h1 className="font-semibold text-2xl text-white">Request Submitted</h1>
-          <p className="text-silver text-sm">
-            Your request is pending. Within 24 hours you will receive the full game code on Gmail (
+          <span className="voxel-badge text-amber-300 border-amber-400">VIP PRE-BOOKED</span>
+          <h1 className="font-semibold text-2xl text-white">Pre-Booking Confirmed</h1>
+          <p className="text-silver text-sm leading-relaxed">
+            Your VIP pre-booking for <b className="text-white">Life of Knight</b> is confirmed. Once the game launches, your activation code will be delivered first to your Gmail (
             <b className="text-white">{email}</b>).
           </p>
         </div>
