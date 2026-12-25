@@ -1,4 +1,3 @@
-import Link from "next/link";
 import EnterButton from "@/components/EnterButton";
 
 export default function HomePage() {
