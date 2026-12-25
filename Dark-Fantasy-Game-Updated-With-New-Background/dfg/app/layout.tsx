@@ -10,7 +10,7 @@ const cinzel = Cinzel({
 });
 
 export const metadata = {
-  title: "DARK FANTASY GAME — FULL VERSION PURCHASE",
+  title: "LIFE OF KNIGHT — FULL VERSION PURCHASE",
   description: "Unlock the full voxel dark-fantasy adventure for ₹299.",
 };
 
