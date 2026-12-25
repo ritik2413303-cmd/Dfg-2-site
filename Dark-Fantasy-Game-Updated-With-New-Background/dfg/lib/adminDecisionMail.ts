@@ -110,15 +110,32 @@ export function buildClientDecisionEmail(params: {
       subject: "Payment Approved — Life of Knight VIP Pre-Booking",
       text: `Congratulations ${upiName}! Your payment of ₹${price} for Order ${orderId} has been approved by the admin. Once the app/game launches, the full message and your activation code will be sent to you.`,
       html: `
-      <div style="margin:0;padding:24px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
-        <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #22c55e;border-radius:8px;padding:24px;">
-          <h2 style="margin:0 0 12px;color:#4ade80;">Congratulations — Payment Approved</h2>
-          <p style="margin:0 0 12px;line-height:1.6;">Hello <strong>${upiName}</strong>,</p>
-          <p style="margin:0 0 12px;line-height:1.6;">
-            Your payment of <strong>₹${price}</strong> (Order ID: <strong>${orderId}</strong>) has been approved by the admin.
-            Your VIP pre-booking is now secured. Once the app officially launches, the complete message and your code will be delivered to you.
-          </p>
-          <p style="margin:18px 0 0;font-size:12px;color:#94a3b8;">Life of Knight Team</p>
+      <div style="margin:0;padding:28px 16px;background:#07060f;font-family:Georgia,'Times New Roman',serif;color:#f1f5f9;">
+        <div style="max-width:580px;margin:0 auto;background:linear-gradient(180deg,#18132d 0%,#100d1f 100%);border:1px solid #d4af37;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
+          <div style="padding:26px 28px;border-bottom:1px solid rgba(212,175,55,0.35);background:radial-gradient(circle at top,#2d1f54 0%,#141026 75%);">
+            <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#facc15;">
+              VIP Priority Access
+            </div>
+            <h1 style="margin:8px 0 0;font-size:26px;font-weight:700;letter-spacing:0.6px;color:#ffffff;">
+              Life of Knight
+            </h1>
+          </div>
+          <div style="padding:28px;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.8;color:#e2e8f0;">
+            <p style="margin:0 0 14px;color:#fde68a;font-size:17px;">
+              Congratulations, <strong>${upiName}</strong>!
+            </p>
+            <p style="margin:0 0 14px;">
+              Your payment of <strong style="color:#4ade80;">₹${price}</strong> for Order
+              <strong style="color:#ffffff;">${orderId}</strong> has been approved by the admin.
+            </p>
+            <p style="margin:0 0 18px;">
+              Your VIP pre-booking is now locked in. As soon as the app officially launches, the full message and your activation code will be delivered to you.
+            </p>
+            <div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.22);font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;">
+              <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
+              <div>Official Launch &amp; Support Desk</div>
+            </div>
+          </div>
         </div>
       </div>`,
     };
@@ -128,15 +145,23 @@ export function buildClientDecisionEmail(params: {
     subject: "Pre-Booking Rejected — Payment Not Verified (Life of Knight)",
     text: `Hello ${upiName}, your request (Order ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot to ${supportEmail}.`,
     html: `
-    <div style="margin:0;padding:24px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
-      <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #ef4444;border-radius:8px;padding:24px;">
-        <h2 style="margin:0 0 12px;color:#f87171;">Pre-Booking Rejected</h2>
-        <p style="margin:0 0 12px;line-height:1.6;">Hello <strong>${upiName}</strong>,</p>
-        <p style="margin:0 0 12px;line-height:1.6;">
-          Your request (Order ID: <strong>${orderId}</strong>) has been rejected because we have not received your payment.
-          If you have already made the payment, please send a screenshot of your payment to <strong>${supportEmail}</strong> so we can review it.
-        </p>
-        <p style="margin:18px 0 0;font-size:12px;color:#94a3b8;">Life of Knight Team</p>
+    <div style="margin:0;padding:28px 16px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
+      <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #7f1d1d;border-radius:10px;overflow:hidden;">
+        <div style="padding:22px 28px;background:#1d1018;border-bottom:1px solid #7f1d1d;">
+          <h1 style="margin:0;font-size:22px;color:#f87171;letter-spacing:0.4px;">
+            Pre-Booking Rejected
+          </h1>
+        </div>
+        <div style="padding:28px;font-size:14px;line-height:1.75;">
+          <p style="margin:0 0 14px;color:#f1f5f9;">Hello <strong>${upiName}</strong>,</p>
+          <p style="margin:0 0 14px;color:#ef4444;font-weight:600;">
+            Your request (Order ID: ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot of your payment to ${supportEmail}.
+          </p>
+          <div style="margin-top:24px;padding-top:16px;border-top:1px solid #2b2347;font-size:12px;color:#94a3b8;">
+            <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
+            <div>Support &amp; Verification Desk</div>
+          </div>
+        </div>
       </div>
     </div>`,
   };
