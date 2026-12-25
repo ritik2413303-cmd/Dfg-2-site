@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { sendMail } from "@/lib/mail";
 import { buildPreBookingEmailHtml } from "@/lib/preBookingMail";
+import {
+  createDecisionToken,
+  buildAdminReviewEmailHtml,
+} from "@/lib/adminDecisionMail";
 
 function verifyOtpToken(token: string, expectedEmail: string): boolean {
   const secret = process.env.OTP_SECRET || "";
@@ -21,7 +25,9 @@ function verifyOtpToken(token: string, expectedEmail: string): boolean {
   const b = Buffer.from(expectedSig);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
 
-  const decodedEmail = Buffer.from(emailB64, "base64url").toString("utf8").toLowerCase();
+  const decodedEmail = Buffer.from(emailB64, "base64url")
+    .toString("utf8")
+    .toLowerCase();
   return decodedEmail === expectedEmail;
 }
 
@@ -34,11 +40,17 @@ export async function POST(req: Request) {
     const price = Number(body?.price ?? 299);
 
     if (upiName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: "Invalid UPI Name or Gmail ID." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid UPI Name or Gmail ID." },
+        { status: 400 }
+      );
     }
 
     if (!verifyOtpToken(otpToken, email)) {
-      return NextResponse.json({ error: "OTP verification required." }, { status: 401 });
+      return NextResponse.json(
+        { error: "OTP verification required." },
+        { status: 401 }
+      );
     }
 
     const adminEmails = String(process.env.ADMIN_ALERT_EMAILS || "")
@@ -47,29 +59,67 @@ export async function POST(req: Request) {
       .filter(Boolean);
 
     if (adminEmails.length === 0) {
-      return NextResponse.json({ error: "Admin alert emails not configured." }, { status: 500 });
+      return NextResponse.json(
+        { error: "Admin alert emails not configured." },
+        { status: 500 }
+      );
     }
 
-    await sendMail({
-      to: adminEmails,
-      subject: `DFG ₹${price} Payment Request`,
-      text: `Gmail ID: ${email}\nUPI Name: ${upiName}`
+    const orderId = `LOK-${Date.now()}`;
+    const origin = new URL(req.url).origin;
+
+    const approveToken = createDecisionToken({
+      orderId,
+      email,
+      upiName,
+      price,
+      decision: "approved",
+    });
+    const rejectToken = createDecisionToken({
+      orderId,
+      email,
+      upiName,
+      price,
+      decision: "rejected",
     });
 
-await sendMail({
-  to: email,
-  subject: "VIP Pre-Booking Confirmed — Life of Knight",
-  text: "Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code first upon launch.",
+    const approveUrl = `${origin}/api/orders/decision?token=${encodeURIComponent(
+      approveToken
+    )}`;
+    const rejectUrl = `${origin}/api/orders/decision?token=${encodeURIComponent(
+      rejectToken
+    )}`;
+
+    await sendMail({
+      to: adminEmails.join(","),
+      subject: `DFG ₹${price} Payment Request (${orderId}) — ${upiName}`,
+      text: `Order ID: ${orderId}\nGmail ID: ${email}\nUPI Name: ${upiName}\nAmount: ₹${price}\nApprove: ${approveUrl}\nReject: ${rejectUrl}`,
+      html: buildAdminReviewEmailHtml({
+        orderId,
+        upiName,
+        email,
+        price,
+        approveUrl,
+        rejectUrl,
+      }),
+    });
+
+    await sendMail({
+      to: email,
+      subject: "VIP Pre-Booking Confirmed – Life of Knight",
+      text: "Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code on launch.",
       html: buildPreBookingEmailHtml({
-       upiName,
-       email,
-       price,
-    }),
-});
+        upiName,
+        email,
+        price,
+      }),
+    });
 
-
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, orderId });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message || "Failed to send emails." }, { status: 500 });
+    return NextResponse.json(
+      { error: e?.message || "Failed to send emails." },
+      { status: 500 }
+    );
   }
 }
