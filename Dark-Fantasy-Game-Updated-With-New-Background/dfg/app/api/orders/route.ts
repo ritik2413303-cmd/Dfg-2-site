@@ -60,12 +60,11 @@ await sendMail({
   to: email,
   subject: "VIP Pre-Booking Confirmed — Life of Knight",
   text: "Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code first upon launch.",
-  html: buildPreBookingEmailHtml({
-    upiName,
-    email,
-    price,
-    orderId,
-  }),
+      html: buildPreBookingEmailHtml({
+       upiName,
+       email,
+       price,
+    }),
 });
 
 
