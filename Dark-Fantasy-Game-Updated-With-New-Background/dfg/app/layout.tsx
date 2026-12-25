@@ -13,7 +13,7 @@ export const metadata = {
   title: "LIFE OF KNIGHT — FULL VERSION PURCHASE",
   description: "Unlock the full dark-fantasy adventure for ₹299.",
   icons: {
-    icon: "/logo.png",
+    icon: "/logo.jpg",
   },
 };
 
