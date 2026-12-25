@@ -7,13 +7,13 @@ export default function Home() {
       <div className="max-w-4xl w-full hero space-y-7">
         <div className="flex justify-center">
           <span className="voxel-badge text-amber-300 border-amber-500/60">
-            ◈ VOXEL DARK FANTASY EDITION · ₹299 ONLY ◈
+            ◈ VOXEL LIFE OF KNIGHT EDITION · ₹299 ONLY ◈
           </span>
         </div>
 
         <div className="space-y-3">
           <p className="font-voxel text-violet-300 tracking-[0.25em] text-xs sm:text-sm">
-            DARK FANTASY GAME
+            LIFE OF KNIGHT
           </p>
           <h1 className="font-display font-black text-3xl sm:text-5xl md:text-6xl leading-tight title-glow">
             FULL VERSION PURCHASE
@@ -44,10 +44,6 @@ export default function Home() {
 
         <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
           <EnterButton />
-          <Link href="/portal" className="voxel-btn voxel-btn-ghost w-full sm:w-auto">
-            <span>🔑</span>
-            <span>ALREADY ORDERED? OPEN PORTAL</span>
-          </Link>
         </div>
       </div>
     </main>
