@@ -6,7 +6,7 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 group">
           <img
-            src="/logo.png"
+            src="/logo.jpg"
             alt="Life of Knight Logo"
             className="w-8 h-8 rounded-sm object-cover border-2 border-violet-300 shadow-[0_0_10px_rgba(139,92,246,0.5)]"
           />
