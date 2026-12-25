@@ -136,7 +136,7 @@ export default function BuyPage() {
     }
   }
 
-   if (done) {
+  if (done) {
     return (
       <main className="max-w-xl mx-auto w-full px-4 py-10 font-sans">
         <div className="voxel-card space-y-3">
@@ -159,13 +159,13 @@ export default function BuyPage() {
           <h1 className="font-semibold text-2xl text-white">Buy ₹{price}</h1>
 
           <div className="rounded-sm border-2 border-red-500 bg-red-950/85 px-4 py-3 text-left shadow-[0_0_18px_rgba(239,68,68,0.35)]">
-  <p className="font-voxel text-xs tracking-wider text-red-300 uppercase">
-    ⚠ CAUTION
-  </p>
-  <p className="mt-1 text-xs sm:text-sm leading-relaxed text-red-100">
-    Enter the exact UPI ID registered holder name shown in your UPI app from which you will pay — not a random nickname. We use this to match your payment and deliver your activation code. If it does not match, no code will be sent to your Gmail and your order will be rejected.
-  </p>
-</div>
+            <p className="font-voxel text-xs tracking-wider text-red-300 uppercase">
+              ⚠ CAUTION
+            </p>
+            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-red-100">
+              Enter the exact UPI ID registered holder name shown in your UPI app from which you will pay — not a random nickname. We use this to match your payment and deliver your activation code. If it does not match, no code will be sent to your Gmail and your order will be rejected.
+            </p>
+          </div>
 
           <label className="block space-y-1">
             <span className="text-sm font-medium text-silver">
