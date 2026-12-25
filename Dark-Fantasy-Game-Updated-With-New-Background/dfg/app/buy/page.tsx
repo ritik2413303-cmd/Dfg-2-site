@@ -159,16 +159,13 @@ export default function BuyPage() {
           <h1 className="font-semibold text-2xl text-white">Buy ₹{price}</h1>
 
           <div className="rounded-sm border-2 border-red-500 bg-red-950/85 px-4 py-3 text-left shadow-[0_0_18px_rgba(239,68,68,0.35)]">
-            <p className="font-voxel text-xs tracking-wider text-red-300 uppercase">
-              ⚠ CAUTION / चेतावनी
-            </p>
-            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-red-100">
-              <strong>EN:</strong> Enter the exact UPI ID registered holder name shown in your UPI app from which you will pay — not a random nickname. We use this to match your payment and deliver your code. If it does not match, no code will be sent to your Gmail and your order will be rejected.
-            </p>
-            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-red-100">
-              <strong>HI:</strong> यहाँ वही नाम डालें जो आपके UPI ऐप की UPI ID पर बना है (जिससे आप पेमेंट करेंगे), ताकि हम पहचान सकें और आपको कोड दे सकें। गलत होने पर Gmail पर कोड नहीं मिलेगा और ऑर्डर रिजेक्ट कर दिया जाएगा।
-            </p>
-          </div>
+  <p className="font-voxel text-xs tracking-wider text-red-300 uppercase">
+    ⚠ CAUTION
+  </p>
+  <p className="mt-1 text-xs sm:text-sm leading-relaxed text-red-100">
+    Enter the exact UPI ID registered holder name shown in your UPI app from which you will pay — not a random nickname. We use this to match your payment and deliver your activation code. If it does not match, no code will be sent to your Gmail and your order will be rejected.
+  </p>
+</div>
 
           <label className="block space-y-1">
             <span className="text-sm font-medium text-silver">
