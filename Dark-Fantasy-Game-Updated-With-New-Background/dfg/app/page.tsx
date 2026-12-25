@@ -40,9 +40,6 @@ export default function HomePage() {
 
         <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
           <EnterButton />
-          <Link href="/buy" className="voxel-btn voxel-btn-gold btn-big">
-            BUY — ₹299
-          </Link>
         </div>
       </div>
     </main>
