@@ -11,7 +11,7 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-3 group">
           {!imgFailed ? (
             <img
-              src="/logo.png"
+              src="/logo.jpg"
               alt="Life of Knight Logo"
               onError={() => setImgFailed(true)}
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-sm object-cover border-2 border-violet-300 shadow-[0_0_12px_rgba(139,92,246,0.55)]"
