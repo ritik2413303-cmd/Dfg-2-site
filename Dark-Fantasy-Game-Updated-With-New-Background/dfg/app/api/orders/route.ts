@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { sendMail } from "@/lib/mail";
+import { buildPreBookingEmailHtml } from "@/lib/preBookingMail";
 
 function verifyOtpToken(token: string, expectedEmail: string): boolean {
   const secret = process.env.OTP_SECRET || "";
@@ -55,11 +56,17 @@ export async function POST(req: Request) {
       text: `Gmail ID: ${email}\nUPI Name: ${upiName}`
     });
 
-    await sendMail({
-      to: email,
-      subject: "Dark Fantasy Game - Request Pending",
-      text: "Your request is pending. Within 24 hours you will receive the full game code on Gmail."
-    });
+   await sendMail({
+  to: email,
+  subject: "VIP Pre-Booking Confirmed — Life of Knight",
+  text: `Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code first upon launch.`,
+  html: buildPreBookingEmailHtml({
+    upiName,
+    email,
+    price,
+    orderId,
+  }),
+});
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {
