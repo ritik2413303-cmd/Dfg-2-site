@@ -7,15 +7,12 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2.5 group">
           <span className="inline-block w-6 h-6 bg-gradient-to-br from-violet-500 to-indigo-900 border-2 border-violet-300 shadow-[inset_2px_2px_0_rgba(255,255,255,0.4)]" />
           <span className="font-voxel text-xs sm:text-sm text-violet-100 group-hover:text-amber-300 transition-colors">
-            DARK FANTASY GAME
+            LIFE OF KNIGHT
           </span>
         </Link>
         <nav className="flex items-center gap-2 sm:gap-3 text-xs font-voxel">
           <Link href="/buy" className="px-3 py-1.5 border border-[#453870] bg-[#161229] hover:border-amber-400 text-amber-300 transition-colors">
             BUY ₹299
-          </Link>
-          <Link href="/portal" className="px-3 py-1.5 border border-[#453870] bg-[#161229] hover:border-violet-400 text-violet-200 transition-colors">
-            MY ORDER
           </Link>
         </nav>
       </div>
