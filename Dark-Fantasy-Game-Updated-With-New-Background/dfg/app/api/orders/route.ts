@@ -56,17 +56,18 @@ export async function POST(req: Request) {
       text: `Gmail ID: ${email}\nUPI Name: ${upiName}`
     });
 
-  await sendMail({
-  to: cleanEmail,
+await sendMail({
+  to: email,
   subject: "VIP Pre-Booking Confirmed — Life of Knight",
-  text: `Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code first upon launch.`,
+  text: "Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code first upon launch.",
   html: buildPreBookingEmailHtml({
-    upiName: cleanUpiName,
-    email: cleanEmail,
+    upiName,
+    email,
     price,
-    orderId: insertedOrderId,
+    orderId,
   }),
 });
+
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {
