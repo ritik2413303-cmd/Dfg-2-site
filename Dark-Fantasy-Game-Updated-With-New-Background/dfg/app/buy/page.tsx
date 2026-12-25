@@ -5,7 +5,7 @@ import { SwordWitchSpinner } from "@/components/SwordWitchSpinner";
 const FALLBACK_UPI_ID = "8577989016@fam";
 
 export default function BuyPage() {
-  const [cfg, setCfg] = useState<any>({ price: 299, upi: FALLBACK_UPI_ID, payee: "Dark Fantasy Game" });
+  const [cfg, setCfg] = useState<any>({ price: 299, upi: FALLBACK_UPI_ID, payee: "Life of Knight" });
 
   // Step 1: UPI Name + Gmail + OTP
   const [upiName, setUpiName] = useState("");
@@ -30,7 +30,7 @@ export default function BuyPage() {
         if (data && typeof data.price === "number") {
           setCfg({
             ...data,
-            upi: String(data.upi || "").trim() || FALLBACK_UPI_ID
+            upi: String(data.upi || "").trim() || FALLBACK_UPI_ID,
           });
         }
       })
@@ -39,7 +39,7 @@ export default function BuyPage() {
 
   const price = cfg?.price ?? 299;
   const upiId = String(cfg?.upi || "").trim() || FALLBACK_UPI_ID;
-  const payee = encodeURIComponent(String(cfg?.payee || "Dark Fantasy Game"));
+  const payee = encodeURIComponent(String(cfg?.payee || "Life of Knight"));
   const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${payee}&am=${price}&cu=INR`;
 
   async function handleSendOtp() {
@@ -60,7 +60,7 @@ export default function BuyPage() {
       const r = await fetch("/api/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, upiName: cleanName })
+        body: JSON.stringify({ email: cleanEmail, upiName: cleanName }),
       });
       const d = await r.json().catch(() => ({}));
       setSendingOtp(false);
@@ -86,7 +86,7 @@ export default function BuyPage() {
       const r = await fetch("/api/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: otp.trim() })
+        body: JSON.stringify({ email: email.trim().toLowerCase(), otp: otp.trim() }),
       });
       const d = await r.json().catch(() => ({}));
       setVerifyingOtp(false);
@@ -120,8 +120,8 @@ export default function BuyPage() {
           upiName: upiName.trim(),
           email: email.trim().toLowerCase(),
           otpToken,
-          price
-        })
+          price,
+        }),
       });
       const d = await r.json().catch(() => ({}));
       setSubmitting(false);
@@ -158,14 +158,26 @@ export default function BuyPage() {
           <p className="text-xs font-medium text-violet-300">STEP 1 · UPI NAME &amp; GMAIL OTP</p>
           <h1 className="font-semibold text-2xl text-white">Buy ₹{price}</h1>
 
+          <div className="rounded-sm border-2 border-red-500 bg-red-950/85 px-4 py-3 text-left shadow-[0_0_18px_rgba(239,68,68,0.35)]">
+            <p className="font-voxel text-xs tracking-wider text-red-300 uppercase">
+              ⚠ CAUTION / चेतावनी
+            </p>
+            <p className="mt-1 text-xs sm:text-sm leading-relaxed text-red-100">
+              <strong>EN:</strong> Enter the exact UPI ID registered holder name shown in your UPI app from which you will pay — not a random nickname. We use this to match your payment and deliver your code. If it does not match, no code will be sent to your Gmail and your order will be rejected.
+            </p>
+            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-red-100">
+              <strong>HI:</strong> यहाँ वही नाम डालें जो आपके UPI ऐप की UPI ID पर बना है (जिससे आप पेमेंट करेंगे), ताकि हम पहचान सकें और आपको कोड दे सकें। गलत होने पर Gmail पर कोड नहीं मिलेगा और ऑर्डर रिजेक्ट कर दिया जाएगा।
+            </p>
+          </div>
+
           <label className="block space-y-1">
             <span className="text-sm font-medium text-silver">
-              UPI Name <span className="text-xs text-violet-200">(Name on the UPI ID you will pay from)</span> *
+              UPI ID Registered Name <span className="text-xs text-violet-200">(Name shown on your UPI app ID)</span> *
             </span>
             <input
               value={upiName}
               onChange={(e) => setUpiName(e.target.value)}
-              placeholder="e.g. Rahul Verma"
+              placeholder="e.g. Name shown on GPay / PhonePe / Paytm UPI ID"
               className="voxel-inp"
               disabled={otpSent}
             />
