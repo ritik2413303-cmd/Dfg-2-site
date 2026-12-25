@@ -199,7 +199,7 @@ export default function BuyPage() {
               onClick={handleSendOtp}
               disabled={sendingOtp}
             >
-              {sendingOtp ? <SwordWitchSpinner /> : "Send Gmail OTP"}
+              {sendingOtp ? <SwordWitchSpinner /> : "Send OTP on Gmail"}
             </button>
           ) : (
             <div className="space-y-3">
