@@ -13,7 +13,7 @@ export default function HomePage() {
             LIFE OF KNIGHT
           </h1>
           <p className="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto">
-            Step into a dark fantasy realm of ancient dungeons, bosses, and relic crafting. Unlock the complete game with a one-time payment of ₹299.
+            Step into a dark fantasy realm of ancient dungeons, bosses, and relic crafting. Verify via Gmail OTP, pay ₹299 by UPI, and receive instant email updates.
           </p>
         </div>
 
@@ -25,15 +25,15 @@ export default function HomePage() {
             </p>
           </div>
           <div className="voxel-card !p-4">
-            <p className="font-voxel text-xs text-violet-300 mb-1">■ NO ACCOUNT NEEDED</p>
+            <p className="font-voxel text-xs text-violet-300 mb-1">■ GMAIL OTP LOGIN</p>
             <p className="text-sm text-slate-200">
-              Instant Order ID &amp; private access key generated right after payment.
+              Gmail ID required — sign in with one-time OTP and get order &amp; status alerts via Gmail.
             </p>
           </div>
           <div className="voxel-card !p-4">
-            <p className="font-voxel text-xs text-emerald-300 mb-1">■ VERIFIED DELIVERY</p>
+            <p className="font-voxel text-xs text-emerald-300 mb-1">■ UPI &amp; MAIL DELIVERY</p>
             <p className="text-sm text-slate-200">
-              Direct admin verification &amp; unique one-time game activation code.
+              Fast UPI payment verification with admin confirmation &amp; activation code sent to your Gmail.
             </p>
           </div>
         </div>
