@@ -1,24 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendMail } from "@/lib/mail";
 import { buildClientDecisionEmail, verifyDecisionToken } from "@/lib/adminDecisionMail";
-
-type DecisionRecord = {
-  decision: "approved" | "rejected";
-  at: number;
-};
-
-const globalForDecisions = globalThis as typeof globalThis & {
-  __lokProcessedDecisions?: Map<string, DecisionRecord>;
-  __lokInFlightDecisions?: Set<string>;
-};
-
-const processedDecisions =
-  globalForDecisions.__lokProcessedDecisions ?? new Map<string, DecisionRecord>();
-globalForDecisions.__lokProcessedDecisions = processedDecisions;
-
-const inFlightDecisions =
-  globalForDecisions.__lokInFlightDecisions ?? new Set<string>();
-globalForDecisions.__lokInFlightDecisions = inFlightDecisions;
+import { claimLokOrderDecision, insertLokOrderPending } from "@/lib/supabaseAdmin";
 
 function escapeHtml(value: string) {
   return String(value)
@@ -50,33 +33,32 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const orderKey = data.orderId;
-
-  const existing = processedDecisions.get(orderKey);
-  if (existing) {
-    return renderHtmlPage(
-      "Already Processed",
-      `<h2 style="color:#facc15;margin:0 0 10px;">Already Processed</h2><p>Order <strong>${escapeHtml(
-        data.orderId
-      )}</strong> was already marked as <strong>${escapeHtml(
-        existing.decision
-      )}</strong>. No duplicate email was sent.</p>`
-    );
-  }
-
-  if (inFlightDecisions.has(orderKey)) {
-    return renderHtmlPage(
-      "In Progress",
-      `<h2 style="color:#38bdf8;margin:0 0 10px;">Processing</h2><p>Order <strong>${escapeHtml(
-        data.orderId
-      )}</strong> is already being processed. Please wait a moment and do not click again.</p>`,
-      409
-    );
-  }
-
-  inFlightDecisions.add(orderKey);
-
   try {
+    // Agar purana order DB me nahi tha to pending row ensure karo
+    await insertLokOrderPending({
+      orderId: data.orderId,
+      upiName: data.upiName,
+      email: data.email,
+      price: data.price,
+    });
+
+    // Atomic check: sirf 'pending' order hi claim hoga
+    const claim = await claimLokOrderDecision({
+      orderId: data.orderId,
+      decision: data.decision,
+    });
+
+    if (!claim.claimed) {
+      return renderHtmlPage(
+        "Already Processed",
+        `<h2 style="color:#facc15;margin:0 0 10px;">Already Processed</h2><p>Order <strong>${escapeHtml(
+          data.orderId
+        )}</strong> is already marked as <strong>${escapeHtml(
+          claim.currentStatus || "processed"
+        )}</strong>. No duplicate email was sent.</p>`
+      );
+    }
+
     const supportEmail = process.env.ADMIN_EMAIL || process.env.GMAIL_USER || "";
     const mailContent = buildClientDecisionEmail({
       decision: data.decision,
@@ -91,11 +73,6 @@ export async function GET(req: NextRequest) {
       subject: mailContent.subject,
       text: mailContent.text,
       html: mailContent.html,
-    });
-
-    processedDecisions.set(orderKey, {
-      decision: data.decision,
-      at: Date.now(),
     });
 
     if (data.decision === "approved") {
@@ -113,15 +90,12 @@ export async function GET(req: NextRequest) {
         data.email
       )}</strong> for Order <strong>${escapeHtml(data.orderId)}</strong>.</p>`
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to process decision.";
     return renderHtmlPage(
-      "Mail Error",
-      `<h2 style="color:#f87171;margin:0 0 10px;">Failed to Send Email</h2><p>${escapeHtml(
-        err?.message || "Something went wrong while sending the email."
-      )}</p>`,
+      "Error",
+      `<h2 style="color:#f87171;margin:0 0 10px;">Decision Failed</h2><p>${escapeHtml(message)}</p>`,
       500
     );
-  } finally {
-    inFlightDecisions.delete(orderKey);
   }
 }
