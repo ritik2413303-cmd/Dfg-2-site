@@ -72,23 +72,23 @@ export function buildAdminReviewEmailHtml(params: {
   const { orderId, upiName, email, price, approveUrl, rejectUrl } = params;
 
   return `
-  <div style="margin:0;padding:24px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
-    <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #4c3b7a;border-radius:8px;padding:24px;">
-      <h2 style="margin:0 0 12px;color:#fbbf24;">New Pre-Booking Verification — Life of Knight</h2>
-      <p style="margin:0 0 16px;color:#cbd5e1;font-size:14px;">
-        A client completed the payment step. Review the details below and click Approve or Reject:
+  <div style="margin:0;padding:20px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:22px;">
+      <h2 style="margin:0 0 10px;font-size:19px;color:#0f172a;">Life of Knight — Order Review</h2>
+      <p style="margin:0 0 14px;font-size:14px;color:#334155;">
+        Review the booking details below and choose an action:
       </p>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
-        <tr><td style="padding:6px 0;color:#94a3b8;">Order ID</td><td style="padding:6px 0;color:#fff;"><strong>${orderId}</strong></td></tr>
-        <tr><td style="padding:6px 0;color:#94a3b8;">UPI Name</td><td style="padding:6px 0;color:#fff;"><strong>${upiName}</strong></td></tr>
-        <tr><td style="padding:6px 0;color:#94a3b8;">Client Gmail</td><td style="padding:6px 0;color:#fff;"><strong>${email}</strong></td></tr>
-        <tr><td style="padding:6px 0;color:#94a3b8;">Amount</td><td style="padding:6px 0;color:#fff;"><strong>₹${price}</strong></td></tr>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;">
+        <tr><td style="padding:5px 0;color:#64748b;">Order ID</td><td style="padding:5px 0;color:#0f172a;"><strong>${orderId}</strong></td></tr>
+        <tr><td style="padding:5px 0;color:#64748b;">UPI Name</td><td style="padding:5px 0;color:#0f172a;"><strong>${upiName}</strong></td></tr>
+        <tr><td style="padding:5px 0;color:#64748b;">Client Gmail</td><td style="padding:5px 0;color:#0f172a;"><strong>${email}</strong></td></tr>
+        <tr><td style="padding:5px 0;color:#64748b;">Amount</td><td style="padding:5px 0;color:#0f172a;"><strong>Rs. ${price}</strong></td></tr>
       </table>
-      <div style="display:flex;gap:12px;">
-        <a href="${approveUrl}" style="display:inline-block;padding:12px 20px;background:#16a34a;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">
+      <div>
+        <a href="${approveUrl}" style="display:inline-block;padding:10px 18px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;margin-right:10px;">
           Approve
         </a>
-        <a href="${rejectUrl}" style="display:inline-block;padding:12px 20px;background:#dc2626;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">
+        <a href="${rejectUrl}" style="display:inline-block;padding:10px 18px;background:#b91c1c;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">
           Reject
         </a>
       </div>
@@ -106,67 +106,51 @@ export function buildClientDecisionEmail(params: {
   const { decision, upiName, orderId, price, supportEmail } = params;
   const spamNoteText =
     "If you don't see the mail in your inbox, check Spam or Promotions and mark it not to spam.";
-  const spamNoteHtml = `<p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#fde68a;">If you don't see the mail in your inbox, check Spam or Promotions and mark it not to spam.</p>`;
+  const spamNoteHtml = `<p style="margin:14px 0 0;font-size:12px;color:#475569;">${spamNoteText}</p>`;
 
   if (decision === "approved") {
     return {
-      subject: "Payment Approved — Life of Knight VIP Pre-Booking",
-      text: `Congratulations ${upiName}! Your payment of ₹${price} for Order ${orderId} has been approved by the admin. Once the app/game launches, the full message and your activation code will be sent to you. ${spamNoteText}`,
+      subject: `Life of Knight Booking Update (${orderId})`,
+      text: `Hello ${upiName}, your booking of Rs. ${price} for Order ${orderId} has been approved by the admin. Congratulations! Once the app launches, your activation code and full details will be sent to you. ${spamNoteText}`,
       html: `
-      <div style="margin:0;padding:28px 16px;background:#07060f;font-family:Georgia,'Times New Roman',serif;color:#f1f5f9;">
-        <div style="max-width:580px;margin:0 auto;background:linear-gradient(180deg,#18132d 0%,#100d1f 100%);border:1px solid #d4af37;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
-          <div style="padding:26px 28px;border-bottom:1px solid rgba(212,175,55,0.35);background:radial-gradient(circle at top,#2d1f54 0%,#141026 75%);">
-            <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#facc15;">
-              VIP Priority Access
-            </div>
-            <h1 style="margin:8px 0 0;font-size:26px;font-weight:700;letter-spacing:0.6px;color:#ffffff;">
-              Life of Knight
-            </h1>
-          </div>
-          <div style="padding:28px;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.8;color:#e2e8f0;">
-            <p style="margin:0 0 14px;color:#fde68a;font-size:17px;">
-              Congratulations, <strong>${upiName}</strong>!
-            </p>
-            <p style="margin:0 0 14px;">
-              Your payment of <strong style="color:#4ade80;">₹${price}</strong> for Order
-              <strong style="color:#ffffff;">${orderId}</strong> has been approved by the admin.
-            </p>
-            <p style="margin:0 0 18px;">
-              Your VIP pre-booking is now locked in. As soon as the app officially launches, the full message and your activation code will be delivered to you.
-            </p>
-            ${spamNoteHtml}
-            <div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.22);font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;">
-              <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
-              <div>Official Launch &amp; Support Desk</div>
-            </div>
-          </div>
+      <div style="margin:0;padding:24px 16px;background:#f8fafc;font-family:Georgia,'Times New Roman',serif;color:#0f172a;">
+        <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d6d3d1;border-radius:8px;padding:24px;">
+          <p style="margin:0 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#15803d;font-weight:bold;">
+            BOOKING APPROVED
+          </p>
+          <h1 style="margin:0 0 14px;font-size:24px;color:#0f172a;">Life of Knight</h1>
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.7;">
+            Congratulations, <strong>${upiName}</strong>. Your booking of <strong>Rs. ${price}</strong> for Order <strong>${orderId}</strong> has been approved by the admin.
+          </p>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.7;">
+            Once the app launches, the full message and your activation code will be sent to your email.
+          </p>
+          ${spamNoteHtml}
+          <p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#64748b;">
+            Life of Knight Team
+          </p>
         </div>
       </div>`,
     };
   }
 
   return {
-    subject: "Pre-Booking Rejected — Payment Not Verified (Life of Knight)",
-    text: `Hello ${upiName}, your request (Order ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot to ${supportEmail}. ${spamNoteText}`,
+    subject: `Life of Knight Booking Status (${orderId})`,
+    text: `Hello ${upiName}, your request for Order ${orderId} could not be approved because your payment was not received. If you have already paid, please send a screenshot to ${supportEmail}. ${spamNoteText}`,
     html: `
-    <div style="margin:0;padding:28px 16px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
-      <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #7f1d1d;border-radius:10px;overflow:hidden;">
-        <div style="padding:22px 28px;background:#1d1018;border-bottom:1px solid #7f1d1d;">
-          <h1 style="margin:0;font-size:22px;color:#f87171;letter-spacing:0.4px;">
-            Pre-Booking Rejected
-          </h1>
-        </div>
-        <div style="padding:28px;font-size:14px;line-height:1.75;">
-          <p style="margin:0 0 14px;color:#f1f5f9;">Hello <strong>${upiName}</strong>,</p>
-          <p style="margin:0 0 14px;color:#ef4444;font-weight:600;">
-            Your request (Order ID: ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot of your payment to ${supportEmail}.
-          </p>
-          ${spamNoteHtml}
-          <div style="margin-top:24px;padding-top:16px;border-top:1px solid #2b2347;font-size:12px;color:#94a3b8;">
-            <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
-            <div>Support &amp; Verification Desk</div>
-          </div>
-        </div>
+    <div style="margin:0;padding:24px 16px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+      <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #fecaca;border-radius:8px;padding:24px;">
+        <h1 style="margin:0 0 12px;font-size:20px;color:#b91c1c;">Booking Not Approved</h1>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#0f172a;">
+          Hello <strong>${upiName}</strong>,
+        </p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#dc2626;font-weight:600;">
+          Your request for Order ${orderId} was rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot to ${supportEmail}.
+        </p>
+        ${spamNoteHtml}
+        <p style="margin:18px 0 0;font-size:12px;color:#64748b;">
+          Life of Knight Team
+        </p>
       </div>
     </div>`,
   };
