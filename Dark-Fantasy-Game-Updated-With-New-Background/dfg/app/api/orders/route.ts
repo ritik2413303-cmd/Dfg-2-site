@@ -6,6 +6,7 @@ import {
   createDecisionToken,
   buildAdminReviewEmailHtml,
 } from "@/lib/adminDecisionMail";
+import { insertLokOrderPending } from "@/lib/supabaseAdmin";
 
 function verifyOtpToken(token: string, expectedEmail: string): boolean {
   const secret = process.env.OTP_SECRET || "";
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
 
     await sendMail({
       to: adminEmails.join(","),
-      subject: `DFG ₹${price} Payment Request (${orderId}) — ${upiName}`,
+      subject: `DFG ₹${price} Payment Request (${orderId}) - ${upiName}`,
       text: `Order ID: ${orderId}\nGmail ID: ${email}\nUPI Name: ${upiName}\nAmount: ₹${price}\nApprove: ${approveUrl}\nReject: ${rejectUrl}`,
       html: buildAdminReviewEmailHtml({
         orderId,
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
 
     await sendMail({
       to: email,
-      subject: "VIP Pre-Booking Confirmed – Life of Knight",
+      subject: "VIP Pre-Booking Confirmed - Life of Knight",
       text: "Your VIP pre-booking for Life of Knight is confirmed. You will receive your activation code on launch.",
       html: buildPreBookingEmailHtml({
         upiName,
@@ -114,14 +115,13 @@ export async function POST(req: Request) {
         price,
       }),
     });
-    
-   await insertLokOrderPending({
-    orderId,
-    upiName,
-    email,
-    price,
-  });
 
+    await insertLokOrderPending({
+      orderId,
+      upiName,
+      email,
+      price,
+    });
 
     return NextResponse.json({ ok: true, orderId });
   } catch (e: any) {
