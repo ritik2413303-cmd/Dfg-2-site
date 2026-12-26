@@ -114,6 +114,14 @@ export async function POST(req: Request) {
         price,
       }),
     });
+    
+   await insertLokOrderPending({
+    orderId,
+    upiName,
+    email,
+    price,
+  });
+
 
     return NextResponse.json({ ok: true, orderId });
   } catch (e: any) {
