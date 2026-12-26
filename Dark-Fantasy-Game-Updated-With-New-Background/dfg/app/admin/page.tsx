@@ -117,7 +117,7 @@ export default function AdminDashboardPage() {
 
   if (!authed) {
     return (
-      <main className="max-w-md mx-auto px-4 py-14 text-white">
+      <main className="relative z-50 max-w-md mx-auto px-4 py-14 text-white">
         <div className="bg-slate-900 border border-slate-700 rounded-lg p-6 space-y-4">
           <h1 className="text-xl font-bold">Life of Knight — Admin Login</h1>
           <form onSubmit={handleLogin} className="space-y-3">
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-8 text-white space-y-6">
+    <main className="relative z-50 max-w-6xl mx-auto px-4 py-8 text-white space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Life of Knight — Admin Dashboard</h1>
