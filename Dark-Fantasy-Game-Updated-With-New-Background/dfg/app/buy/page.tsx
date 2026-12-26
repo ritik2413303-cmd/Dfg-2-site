@@ -146,6 +146,9 @@ export default function BuyPage() {
             Your VIP pre-booking for <b className="text-white">Life of Knight</b> is confirmed. Once the game launches, your activation code will be delivered first to your Gmail (
             <b className="text-white">{email}</b>).
           </p>
+          <p className="text-xs text-amber-200 bg-amber-950/50 border border-amber-400/50 rounded-sm px-3 py-2">
+            If you don&apos;t see the mail in your inbox, check Spam or Promotions and mark it not to spam.
+          </p>
         </div>
       </main>
     );
