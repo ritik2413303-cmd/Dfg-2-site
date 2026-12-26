@@ -239,6 +239,12 @@ export default function BuyPage() {
             Pay ₹{price} via UPI App
           </button>
 
+          <div className="rounded-sm border border-amber-400/70 bg-amber-950/60 px-4 py-3 text-left">
+            <p className="text-xs sm:text-sm leading-relaxed text-amber-100">
+              <b className="text-amber-300">Important:</b> After completing your payment in the UPI app, please return to this website and tap the <b className="text-white">Done</b> button below so we receive your payment confirmation.
+            </p>
+          </div>
+
           {upiClicked && (
             <button
               type="button"
