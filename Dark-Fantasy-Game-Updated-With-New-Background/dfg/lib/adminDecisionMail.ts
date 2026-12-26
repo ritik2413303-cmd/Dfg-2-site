@@ -104,11 +104,14 @@ export function buildClientDecisionEmail(params: {
   supportEmail: string;
 }) {
   const { decision, upiName, orderId, price, supportEmail } = params;
+  const spamNoteText =
+    "If you don't see the mail in your inbox, check Spam or Promotions and mark it not to spam.";
+  const spamNoteHtml = `<p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#fde68a;">If you don't see the mail in your inbox, check Spam or Promotions and mark it not to spam.</p>`;
 
   if (decision === "approved") {
     return {
       subject: "Payment Approved — Life of Knight VIP Pre-Booking",
-      text: `Congratulations ${upiName}! Your payment of ₹${price} for Order ${orderId} has been approved by the admin. Once the app/game launches, the full message and your activation code will be sent to you.`,
+      text: `Congratulations ${upiName}! Your payment of ₹${price} for Order ${orderId} has been approved by the admin. Once the app/game launches, the full message and your activation code will be sent to you. ${spamNoteText}`,
       html: `
       <div style="margin:0;padding:28px 16px;background:#07060f;font-family:Georgia,'Times New Roman',serif;color:#f1f5f9;">
         <div style="max-width:580px;margin:0 auto;background:linear-gradient(180deg,#18132d 0%,#100d1f 100%);border:1px solid #d4af37;border-radius:10px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
@@ -131,6 +134,7 @@ export function buildClientDecisionEmail(params: {
             <p style="margin:0 0 18px;">
               Your VIP pre-booking is now locked in. As soon as the app officially launches, the full message and your activation code will be delivered to you.
             </p>
+            ${spamNoteHtml}
             <div style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.22);font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#94a3b8;">
               <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
               <div>Official Launch &amp; Support Desk</div>
@@ -143,7 +147,7 @@ export function buildClientDecisionEmail(params: {
 
   return {
     subject: "Pre-Booking Rejected — Payment Not Verified (Life of Knight)",
-    text: `Hello ${upiName}, your request (Order ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot to ${supportEmail}.`,
+    text: `Hello ${upiName}, your request (Order ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot to ${supportEmail}. ${spamNoteText}`,
     html: `
     <div style="margin:0;padding:28px 16px;background:#090812;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
       <div style="max-width:580px;margin:0 auto;background:#131024;border:1px solid #7f1d1d;border-radius:10px;overflow:hidden;">
@@ -157,6 +161,7 @@ export function buildClientDecisionEmail(params: {
           <p style="margin:0 0 14px;color:#ef4444;font-weight:600;">
             Your request (Order ID: ${orderId}) has been rejected because we did not receive your payment. If you have already completed the payment, please send a screenshot of your payment to ${supportEmail}.
           </p>
+          ${spamNoteHtml}
           <div style="margin-top:24px;padding-top:16px;border-top:1px solid #2b2347;font-size:12px;color:#94a3b8;">
             <div style="color:#f8fafc;font-weight:bold;">Life of Knight Team</div>
             <div>Support &amp; Verification Desk</div>
