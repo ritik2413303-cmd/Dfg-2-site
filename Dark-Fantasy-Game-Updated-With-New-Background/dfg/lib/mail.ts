@@ -17,6 +17,7 @@ export async function sendMail(params: {
 
   await transporter.sendMail({
     from: `"Life of Knight" <${user}>`,
+    replyTo: user,
     to: Array.isArray(params.to) ? params.to.join(", ") : params.to,
     subject: params.subject,
     text: params.text,
